@@ -404,7 +404,6 @@
         }
 
         .reveal-name {
-            color: #ffffff;
             font-size: 32px;
             font-weight: 900;
             letter-spacing: 4px;
@@ -419,17 +418,17 @@
             transform: translateY(0)
         }
 
-        .reveal-name.tian {
+        .reveal-name.rarity-tian {
             color: #ffd700;
             text-shadow: 0 2px 12px rgba(255, 215, 0, .5)
         }
 
-        .reveal-name.hou {
+        .reveal-name.rarity-hou {
             color: #6ab0ff;
             text-shadow: 0 2px 12px rgba(74, 144, 217, .4)
         }
 
-        .reveal-name.qing {
+        .reveal-name.rarity-qing {
             color: #81c784;
             text-shadow: 0 2px 12px rgba(76, 175, 80, .4)
         }
@@ -579,19 +578,6 @@
             border-radius: 3px;
             font-weight: 700;
             z-index: 2
-        }
-
-        .mini-card.tian {
-            border: 2px solid var(--gold);
-            box-shadow: 0 0 10px rgba(255, 215, 0, .3)
-        }
-
-        .mini-card.hou {
-            border: 2px solid var(--blue)
-        }
-
-        .mini-card.qing {
-            border: 2px solid var(--green)
         }
 
         .all-results-close {
@@ -757,18 +743,6 @@
             border-radius: 0 8px 0 4px
         }
 
-        .collection-item.tian {
-            background: rgba(255, 215, 0, .1)
-        }
-
-        .collection-item.hou {
-            background: rgba(74, 144, 217, .08)
-        }
-
-        .collection-item.qing {
-            background: rgba(76, 175, 80, .08)
-        }
-
         /* DETAIL MODAL - artwork with background */
         .modal-overlay {
             display: none;
@@ -858,15 +832,15 @@
             margin-bottom: 4px
         }
 
-        .modal-info .mi-name.tian {
+        .modal-info .mi-name.rarity-tian {
             color: #ffd700
         }
 
-        .modal-info .mi-name.hou {
+        .modal-info .mi-name.rarity-hou {
             color: #6ab0ff
         }
 
-        .modal-info .mi-name.qing {
+        .modal-info .mi-name.rarity-qing {
             color: #81c784
         }
 
@@ -892,6 +866,120 @@
 
         .modal-close:hover {
             background: rgba(201, 168, 76, .15)
+        }
+
+        /* Reveal detail (compact, no art) */
+        .reveal-detail-content {
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            animation: modalIn .3s ease-out;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #2c1810;
+            padding: 20px 16px 16px;
+            cursor: pointer
+        }
+
+        .reveal-detail-content .rd-name {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .reveal-detail-content .rd-name.rarity-tian {
+            color: #ffd700
+        }
+
+        .reveal-detail-content .rd-name.rarity-hou {
+            color: #6ab0ff
+        }
+
+        .reveal-detail-content .rd-name.rarity-qing {
+            color: #81c784
+        }
+
+        .reveal-detail-content .rd-stats {
+            margin: 8px 0
+        }
+
+        .reveal-detail-content .rd-stats-header {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 4px
+        }
+
+        .reveal-detail-content .rd-stats-header span {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+            opacity: .7;
+            width: 20%;
+            text-align: center
+        }
+
+        .reveal-detail-content .rd-stats-values {
+            display: flex;
+            justify-content: space-around
+        }
+
+        .reveal-detail-content .rd-stats-values span {
+            font-size: 16px;
+            font-weight: 700;
+            width: 20%;
+            text-align: center
+        }
+
+        .reveal-detail-content .rd-stats-values span.rank-s {
+            color: #ffd700
+        }
+
+        .reveal-detail-content .rd-stats-values span.rank-a {
+            color: #87ceeb
+        }
+
+        .reveal-detail-content .rd-stats-values span.rank-b {
+            color: #90ee90
+        }
+
+        .reveal-detail-content .rd-stats-values span.rank-c {
+            color: #ccc
+        }
+
+        .reveal-detail-content .rd-stats-values span.rank-d {
+            color: #999
+        }
+
+        .reveal-detail-content .rd-specialty {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin: 8px 0 8px
+        }
+
+        .reveal-detail-content .rd-talent-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-top: 8px
+        }
+
+        .reveal-detail-content .rd-talent-desc {
+            font-size: 12px;
+            font-weight: 500;
+            color: #fff;
+            /* color: var(--text-light); */
+            line-height: 1.5;
+            padding: 0 4px;
+            margin-top: 2px
+        }
+
+        .reveal-detail-content .rd-hint {
+            font-size: 11px;
+            color: rgba(212, 196, 168, .4);
+            margin-top: 14px;
+            letter-spacing: 1px
         }
 
         /* CUSTOM POOL */
@@ -989,34 +1077,10 @@
             box-shadow: 0 0 12px rgba(201, 168, 76, .5)
         }
 
-        .pool-item.tian {
-            background: rgba(255, 215, 0, .1)
-        }
-
-        .pool-item.tian.selected {
-            background: rgba(255, 215, 0, .25)
-        }
-
-        .pool-item.hou {
-            background: rgba(74, 144, 217, .08)
-        }
-
-        .pool-item.hou.selected {
-            background: rgba(74, 144, 217, .2)
-        }
-
-        .pool-item.qing {
-            background: rgba(76, 175, 80, .08)
-        }
-
-        .pool-item.qing.selected {
-            background: rgba(76, 175, 80, .2)
-        }
-
         .pool-item .pi-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            /* border-radius: 50%; */
             object-fit: cover;
             position: absolute;
             top: 40%;
@@ -1334,7 +1398,7 @@
         .mi-specialty {
             font-size: 14px;
             font-weight: 600;
-            color: #fff;
+            color: #ffffff;
             margin-bottom: 6px;
         }
 
@@ -1911,15 +1975,19 @@
 
         // Reveal
         function startReveal(idx) { revealIndex = idx; document.getElementById('revealOverlay').classList.add('show'); showRevealCard(idx) }
+        let revealDetailOpen = false;
         function showRevealCard(idx) {
             if (idx >= currentResults.length) { document.getElementById('revealOverlay').classList.remove('show'); showAllResults(currentResults); isGachaRunning = false; return }
             revealIndex = idx;
+            revealDetailOpen = false;
             const r = currentResults[idx];
             const area = document.getElementById('revealArtArea');
             const bg = document.getElementById('revealBg');
             const art = document.getElementById('revealArt');
             const nameEl = document.getElementById('revealName');
             const newTag = document.getElementById('revealNew');
+            // For NEW characters, clicking shows detail instead of next
+            area.onclick = r.isNew ? () => { if (!revealDetailOpen) { revealDetailOpen = true; showCharDetail(r.name, r.rarity, true) } } : () => nextReveal();
             // Fade out current
             area.classList.remove('visible');
             nameEl.classList.remove('visible');
@@ -1928,7 +1996,7 @@
                 art.src = r.art || '';
                 art.onerror = () => { art.src = r.avatar || ''; art.onerror = () => { art.style.display = 'none' } };
                 nameEl.textContent = r.name;
-                nameEl.className = 'reveal-name ' + r.rarity;
+                nameEl.className = 'reveal-name ' + `${r.rarity === R_TIAN ? 'rarity-tian' : r.rarity === R_HOU ? 'rarity-hou' : 'rarity-qing'}`;
                 newTag.style.display = r.isNew ? 'block' : 'none';
                 document.getElementById('revealCounter').textContent = `${idx + 1} / ${currentResults.length}`;
                 document.getElementById('sparkles').innerHTML = '';
@@ -1937,11 +2005,12 @@
             }, 300);
         }
         function nextReveal() { showRevealCard(revealIndex + 1) }
+        function closeRevealDetail() { document.getElementById('modal').classList.remove('show'); revealDetailOpen = false; nextReveal() }
         function createSparkles() { const c = document.getElementById('sparkles'); if (!c) return; c.innerHTML = ''; for (let i = 0; i < 20; i++) { const s = document.createElement('div'); s.className = 'sparkle'; s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%'; s.style.setProperty('--tx', (Math.random() - .5) * 80 + 'px'); s.style.setProperty('--ty', (Math.random() - .5) * 80 + 'px'); s.style.animationDelay = Math.random() * .5 + 's'; s.style.width = (3 + Math.random() * 6) + 'px'; s.style.height = s.style.width; c.appendChild(s) } }
         function skipAll() { document.getElementById('revealOverlay').classList.remove('show'); showAllResults(currentResults); isGachaRunning = false }
 
         // All results
-        function showAllResults(results) { const grid = document.getElementById('allResultsGrid'); const newCount = results.filter(r => r.isNew).length; document.getElementById('allResultsTitle').textContent = `获得 ${newCount} 位新角色`; let h = ''; results.forEach((r, i) => { h += `<div class="mini-card ${r.rarity}" style="animation-delay:${i * .05}s" onclick="showCharDetail('${r.name}','${r.rarity}')">${r.isNew ? '<div class="mc-new">NEW</div>' : ''}<img class="mc-bg" src="${BG_MAP[r.rarity]}"><img class="mc-art" src="${r.art}" onerror="this.src='${r.avatar}';this.onerror=null"><div class="mc-name">${r.name}</div></div>` }); grid.innerHTML = h; document.getElementById('allResultsOverlay').classList.add('show') }
+        function showAllResults(results) { const grid = document.getElementById('allResultsGrid'); const newCount = results.filter(r => r.isNew).length; document.getElementById('allResultsTitle').textContent = `获得 ${newCount} 位新角色`; let h = ''; results.forEach((r, i) => { h += `<div class="mini-card" style="animation-delay:${i * .05}s" onclick="showCharDetail('${r.name}','${r.rarity}')">${r.isNew ? '<div class="mc-new">NEW</div>' : ''}<img class="mc-bg" src="${BG_MAP[r.rarity]}"><img class="mc-art" src="${r.art}" onerror="this.src='${r.avatar}';this.onerror=null"><div class="mc-name">${r.name}</div></div>` }); grid.innerHTML = h; document.getElementById('allResultsOverlay').classList.add('show') }
         function closeAllResults() { document.getElementById('allResultsOverlay').classList.remove('show') }
 
         // Custom pool
@@ -2063,7 +2132,7 @@
                 lb.textContent = activePoolName || '画池';
             }
         }
-        function renderPoolGrid() { const grid = document.getElementById('poolGrid'), search = (document.getElementById('poolSearch').value || '').toLowerCase(); let filtered = ALL_CHARS; if (search) filtered = ALL_CHARS.filter(c => c.name.toLowerCase().includes(search)); filtered.sort((a, b) => { const o = { [R_TIAN]: 0, [R_HOU]: 1, [R_QING]: 2 }; return o[a.rarity] - o[b.rarity] }); let h = ''; filtered.forEach(c => { const sel = customPool.has(c.name); h += `<div class="pool-item ${c.rarity} ${sel ? 'selected' : ''}" onclick="togglePoolItem('${c.name}')"><div class="check-mark">\u2713</div><img class="pi-avatar" src="${c.avatar}" onerror="this.style.display='none'"><img class="pi-frame" src="${FRAME_MAP[c.rarity]}"><div class="pi-name">${c.name}</div></div>` }); grid.innerHTML = h; document.getElementById('poolInfo').textContent = `已选 ${customPool.size} / ${ALL_CHARS.length} 个角色` }
+        function renderPoolGrid() { const grid = document.getElementById('poolGrid'), search = (document.getElementById('poolSearch').value || '').toLowerCase(); let filtered = ALL_CHARS; if (search) filtered = ALL_CHARS.filter(c => c.name.toLowerCase().includes(search)); filtered.sort((a, b) => { const o = { [R_TIAN]: 0, [R_HOU]: 1, [R_QING]: 2 }; return o[a.rarity] - o[b.rarity] }); let h = ''; filtered.forEach(c => { const sel = customPool.has(c.name); h += `<div class="pool-item ${sel ? 'selected' : ''}" onclick="togglePoolItem('${c.name}')"><div class="check-mark">\u2713</div><img class="pi-avatar" src="${c.avatar}" onerror="this.style.display='none'"><img class="pi-frame" src="${FRAME_MAP[c.rarity]}"><div class="pi-name">${c.name}</div></div>` }); grid.innerHTML = h; document.getElementById('poolInfo').textContent = `已选 ${customPool.size} / ${ALL_CHARS.length} 个角色` }
         function togglePoolItem(name) { if (customPool.has(name)) customPool.delete(name); else customPool.add(name); renderPoolGrid() }
         function clearPool() { customPool.clear(); renderPoolGrid() }
         function selectAll() { ALL_CHARS.forEach(c => customPool.add(c.name)); renderPoolGrid() }
@@ -2074,20 +2143,47 @@
 
         // Collection
         let collectionFilter = 'all';
-        function renderCollection() { const grid = document.getElementById('collectionGrid'), progress = document.getElementById('collectionProgress'), total = ALL_CHARS.length, collected = Object.keys(state.collection).length, pct = total > 0 ? (collected / total * 100).toFixed(1) : 0; progress.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:700">收集进度</span><span style="font-size:14px;color:var(--accent-red);font-weight:700">${collected} / ${total} (${pct}%)</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`; let filtered = ALL_CHARS; if (collectionFilter !== 'all') filtered = ALL_CHARS.filter(c => c.rarity === collectionFilter); filtered.sort((a, b) => { const ah = state.collection[a.name] ? 1 : 0, bh = state.collection[b.name] ? 1 : 0; if (ah !== bh) return bh - ah; const o = { [R_TIAN]: 0, [R_HOU]: 1, [R_QING]: 2 }; return o[a.rarity] - o[b.rarity] }); let h = ''; filtered.forEach(c => { const cnt = state.collection[c.name] || 0, locked = cnt === 0; h += `<div class="collection-item ${c.rarity} ${locked ? 'locked' : ''}" onclick="showCharDetail('${c.name}','${c.rarity}')"><img class="ci-avatar" src="${c.avatar}" onerror="this.style.display='none'"><img class="ci-frame" src="${FRAME_MAP[c.rarity]}"><div class="ci-name">${c.name}</div>${cnt > 1 ? `<div class="ci-count">x${cnt}</div>` : ''}</div>` }); grid.innerHTML = h }
+        function renderCollection() { const grid = document.getElementById('collectionGrid'), progress = document.getElementById('collectionProgress'), total = ALL_CHARS.length, collected = Object.keys(state.collection).length, pct = total > 0 ? (collected / total * 100).toFixed(1) : 0; progress.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:700">收集进度</span><span style="font-size:14px;color:var(--accent-red);font-weight:700">${collected} / ${total} (${pct}%)</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`; let filtered = ALL_CHARS; if (collectionFilter !== 'all') filtered = ALL_CHARS.filter(c => c.rarity === collectionFilter); filtered.sort((a, b) => { const ah = state.collection[a.name] ? 1 : 0, bh = state.collection[b.name] ? 1 : 0; if (ah !== bh) return bh - ah; const o = { [R_TIAN]: 0, [R_HOU]: 1, [R_QING]: 2 }; return o[a.rarity] - o[b.rarity] }); let h = ''; filtered.forEach(c => { const cnt = state.collection[c.name] || 0, locked = cnt === 0; h += `<div class="collection-item ${locked ? 'locked' : ''}" onclick="showCharDetail('${c.name}','${c.rarity}')"><img class="ci-avatar" src="${c.avatar}" onerror="this.style.display='none'"><img class="ci-frame" src="${FRAME_MAP[c.rarity]}"><div class="ci-name">${c.name}</div>${cnt > 1 ? `<div class="ci-count">x${cnt}</div>` : ''}</div>` }); grid.innerHTML = h }
 
         // Stats
         function renderStats() { const grid = document.getElementById('statsGrid'), total = ALL_CHARS.length, collected = Object.keys(state.collection).length; const tT = ALL_CHARS.filter(c => c.rarity === R_TIAN).length, hT = ALL_CHARS.filter(c => c.rarity === R_HOU).length; const tC = ALL_CHARS.filter(c => c.rarity === R_TIAN && state.collection[c.name]).length, hC = ALL_CHARS.filter(c => c.rarity === R_HOU && state.collection[c.name]).length; grid.innerHTML = `<div class="stat-card"><div class="sv">${state.totalDraws}</div><div class="sl">总抽数</div></div><div class="stat-card"><div class="sv">${collected}<span style="font-size:13px;color:#8b7355">/${total}</span></div><div class="sl">已收集角色</div></div><div class="stat-card"><div class="sv" style="color:#b8860b">${tC}<span style="font-size:13px;color:#8b7355">/${tT}</span></div><div class="sl">天级收集</div></div><div class="stat-card"><div class="sv" style="color:#2a5a8a">${hC}<span style="font-size:13px;color:#8b7355">/${hT}</span></div><div class="sl">候级收集</div></div>`; const cmp = document.getElementById('probCompare'), td = state.totalDraws || 1; const tp = (state.rarityStats[R_TIAN] / td * 100), hp = (state.rarityStats[R_HOU] / td * 100), qp = (state.rarityStats[R_QING] / td * 100); cmp.innerHTML = `<h3>概率对比 (实际 vs 理论)</h3><div class="prob-row"><div class="pl" style="color:#b8860b">天级</div><div class="pb"><div class="pt" style="left:6%"></div><div class="pf gold" style="width:${Math.max(tp, 1)}%">${tp.toFixed(1)}%</div></div><div class="pp">6.0%</div></div><div class="prob-row"><div class="pl" style="color:#2a5a8a">候级</div><div class="pb"><div class="pt" style="left:26%"></div><div class="pf blue" style="width:${Math.max(hp, 1)}%">${hp.toFixed(1)}%</div></div><div class="pp">26.0%</div></div><div class="prob-row"><div class="pl" style="color:#2e7d32">卿级</div><div class="pb"><div class="pt" style="left:68%"></div><div class="pf green" style="width:${Math.max(qp, 1)}%">${qp.toFixed(1)}%</div></div><div class="pp">68.0%</div></div><div style="font-size:10px;color:#b0a090;margin-top:4px">虚线 = 理论概率</div>`; const rank = document.getElementById('rankList'), sorted = Object.entries(state.collection).sort((a, b) => b[1] - a[1]).slice(0, 10); if (!sorted.length) rank.innerHTML = '<div style="text-align:center;padding:30px;color:#b0a090">暂无数据</div>'; else { let h = '<h3>重复最多排行</h3>'; sorted.forEach(([n, c], i) => { const ch = ALL_CHARS.find(x => x.name === n), r = ch ? ch.rarity : R_QING, cl = r === R_TIAN ? '#b8860b' : r === R_HOU ? '#2a5a8a' : '#2e7d32'; h += `<div class="rank-item"><div class="rank-num">${i + 1}</div><div class="rank-name" style="color:${cl}">${n}</div><div class="rank-count">x${c}</div></div>` }); rank.innerHTML = h } }
 
         // Detail modal - shows artwork with background
-        function showCharDetail(name, rarity) {
+        function showCharDetail(name, rarity, fromReveal) {
             const modal = document.getElementById('modal'), content = document.getElementById('modalContent');
             const count = state.collection[name] || 0;
             const char = ALL_CHARS.find(c => c.name === name);
             const art = char ? char.art : '';
             const avatar = char ? char.avatar : '';
-            const tc = rarity === R_TIAN ? '#ffd700' : rarity === R_HOU ? '#6ab0ff' : '#81c784';
+            const rc = rarity === R_TIAN ? 'rarity-tian' : rarity === R_HOU ? 'rarity-hou' : 'rarity-qing';
             const labels = ['建造', '农牧', '制作', '理财', '探险'];
+
+            // --- Reveal detail: compact view (no art, just stats) ---
+            if (fromReveal) {
+                let statsBlock = '';
+                if (STATS_MAP[name]) {
+                    const s = STATS_MAP[name];
+                    const bestStr = s.best.join(' / ');
+                    let headerHtml = '', valuesHtml = '';
+                    for (let i = 0; i < 5; i++) {
+                        headerHtml += `<span>${labels[i]}</span>`;
+                        const v = s.v[i];
+                        const rank = v > 650 ? 'rank-s' : v >= 500 ? 'rank-a' : v >= 300 ? 'rank-b' : v >= 100 ? 'rank-c' : 'rank-d';
+                        valuesHtml += `<span class="${rank}">${v}</span>`;
+                    }
+                    statsBlock = `<div class="rd-stats"><div class="rd-stats-header">${headerHtml}</div><div class="rd-stats-values">${valuesHtml}</div></div><div class="rd-specialty">擅长：${bestStr}</div>`;
+                }
+                let talentBlock = '';
+                if (TALENTS_MAP[name]) {
+                    const t = TALENTS_MAP[name];
+                    talentBlock = `<div class="rd-talent-name">天赋：${t.name}</div><div class="rd-talent-desc">${t.desc}</div>`;
+                }
+                content.innerHTML = `<div class="reveal-detail-content" onclick="closeRevealDetail()"><div class="rd-name ${rc}">${name}</div>${statsBlock}${talentBlock}<div class="rd-hint">点击继续</div></div>`;
+                modal.classList.add('show');
+                return;
+            }
+
+            // --- Collection detail: full view with art ---
             let statsHtml = '';
             if (STATS_MAP[name]) {
                 const s = STATS_MAP[name];
@@ -2107,10 +2203,11 @@
                 /* statsHtml = `<div class="mi-stats"><div class="mi-specialty">擅长：${bestStr}</div><div class="mi-stats-header">${headerHtml}</div><div class="mi-stats-values">${valuesHtml}</div></div>` + talentHtml; */
                 statsHtml = `<div class="mi-stats"><div class="mi-stats-header">${headerHtml}</div><div class="mi-stats-values">${valuesHtml}</div></div>` + talentHtml;
             }
-            const owned = count > 0; const grayStyle = owned ? '' : 'filter:grayscale(1) opacity(0.5);'; content.innerHTML = `<div class="modal-art-area"><img class="ma-bg" src="${BG_MAP[rarity]}" style="${grayStyle}"><img class="ma-art" src="${art}" onerror="this.src='${avatar}';this.onerror=null" style="${grayStyle}">${owned ? '' : ''}</div><div class="modal-info"><div class="mi-name ${rarity}">${name}</div>${statsHtml}<div class="mi-count">${owned ? '已获得 ' + count + ' 次' : '尚未获得'}</div><button class="modal-close" onclick="document.getElementById('modal').classList.remove('show')">关闭</button></div>`;
+            const owned = count > 0; const grayStyle = owned ? '' : 'filter:grayscale(1) opacity(0.5);';
+            content.innerHTML = `<div class="modal-art-area"><img class="ma-bg" src="${BG_MAP[rarity]}" style="${grayStyle}"><img class="ma-art" src="${art}" onerror="this.src='${avatar}';this.onerror=null" style="${grayStyle}">${owned ? '' : ''}</div><div class="modal-info"><div class="mi-name ${rc}">${name}</div>${statsHtml}<div class="mi-count">${owned ? '已获得 ' + count + ' 次' : '尚未获得'}</div><button class="modal-close" onclick="document.getElementById('modal').classList.remove('show')">关闭</button></div>`;
             modal.classList.add('show');
         }
-        function closeModal(e) { if (e.target === e.currentTarget) document.getElementById('modal').classList.remove('show') }
+        function closeModal(e) { if (e.target === e.currentTarget) { const modal = document.getElementById('modal'); if (revealDetailOpen) { closeRevealDetail() } else { modal.classList.remove('show') } } }
 
         /* function resetAll() { if (!confirm('确定要重置所有抽卡数据吗？此操作不可恢复！')) return; state = defaultState(); saveState(); updateQuickStats(); renderCollection(); renderStats() } */
 
@@ -2172,7 +2269,7 @@
 
         document.querySelectorAll('.nav-tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active')); tab.classList.add('active'); document.getElementById('tab-' + tab.dataset.tab).classList.add('active'); if (tab.dataset.tab === 'collection') renderCollection(); if (tab.dataset.tab === 'stats') renderStats() }) });
         document.querySelectorAll('.filter-btn').forEach(btn => { btn.addEventListener('click', () => { document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); collectionFilter = btn.dataset.filter; renderCollection() }) });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { ['modal', 'allResultsOverlay', 'revealOverlay', 'poolOverlay', 'poolListOverlay', 'statsTableOverlay'].forEach(id => document.getElementById(id).classList.remove('show')) } });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (revealDetailOpen) { closeRevealDetail(); return } ['modal', 'allResultsOverlay', 'revealOverlay', 'poolOverlay', 'poolListOverlay', 'statsTableOverlay'].forEach(id => document.getElementById(id).classList.remove('show')) } });
 
         updateQuickStats();
     </script>
