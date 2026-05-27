@@ -871,7 +871,6 @@
         /* Reveal detail (compact, no art) */
         .reveal-detail-content {
             max-width: 320px;
-            width: 90%;
             text-align: center;
             animation: modalIn .3s ease-out;
             border-radius: 16px;
@@ -885,7 +884,7 @@
             font-size: 24px;
             font-weight: 900;
             letter-spacing: 4px;
-            margin-bottom: 10px;
+            margin-bottom: 28px;
         }
 
         .reveal-detail-content .rd-name.rarity-tian {
@@ -906,28 +905,29 @@
 
         .reveal-detail-content .rd-stats-header {
             display: flex;
-            justify-content: space-around;
-            margin-bottom: 4px
+            justify-content: center;
+            gap: 4px
         }
 
         .reveal-detail-content .rd-stats-header span {
+            width: 48px;
             font-size: 12px;
             font-weight: 600;
-            color: var(--text-light);
-            opacity: .7;
-            width: 20%;
-            text-align: center
+            color: #fff;
+            text-align: center;
+            margin-bottom: 2px
         }
 
         .reveal-detail-content .rd-stats-values {
             display: flex;
-            justify-content: space-around
+            justify-content: center;
+            gap: 4px;
         }
 
         .reveal-detail-content .rd-stats-values span {
+            width: 48px;
             font-size: 16px;
             font-weight: 700;
-            width: 20%;
             text-align: center
         }
 
@@ -955,14 +955,14 @@
             font-size: 16px;
             font-weight: 600;
             color: var(--accent-gold);
-            margin: 8px 0 8px
+            margin-bottom: 20px
         }
 
         .reveal-detail-content .rd-talent-name {
             font-size: 14px;
             font-weight: 600;
             color: #fff;
-            margin-top: 8px
+            margin-bottom: 4px
         }
 
         .reveal-detail-content .rd-talent-desc {
@@ -971,8 +971,7 @@
             color: #fff;
             /* color: var(--text-light); */
             line-height: 1.5;
-            padding: 0 4px;
-            margin-top: 2px
+            padding: 0 4px
         }
 
         .reveal-detail-content .rd-hint {
@@ -2178,7 +2177,8 @@
                     const t = TALENTS_MAP[name];
                     talentBlock = `<div class="rd-talent-name">天赋：${t.name}</div><div class="rd-talent-desc">${t.desc}</div>`;
                 }
-                content.innerHTML = `<div class="reveal-detail-content" onclick="closeRevealDetail()"><div class="rd-name ${rc}">${name}</div>${statsBlock}${talentBlock}<div class="rd-hint">点击继续</div></div>`;
+                /* content.innerHTML = `<div class="reveal-detail-content" onclick="closeRevealDetail()"><div class="rd-name ${rc}">${name}</div>${statsBlock}${talentBlock}<div class="rd-hint">点击继续</div></div>`; */
+                content.innerHTML = `<div class="reveal-detail-content" onclick="closeRevealDetail()"><div class="rd-name ${rc}">${name}</div>${statsBlock}${talentBlock}</div>`;
                 modal.classList.add('show');
                 return;
             }
