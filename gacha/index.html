@@ -2159,7 +2159,8 @@
         function filterPool() { renderPoolGrid() }
 
         // Quick stats
-        function updateQuickStats() { const el = document.getElementById('quickStats'), total = ALL_CHARS.length, collected = Object.keys(state.collection).length; const tC = ALL_CHARS.filter(c => c.rarity === R_TIAN && state.collection[c.name]).length, hC = ALL_CHARS.filter(c => c.rarity === R_HOU && state.collection[c.name]).length; el.innerHTML = `<div class="stat-chip">总抽数: <strong>${state.totalDraws}</strong></div><div class="stat-chip">已收集: <strong>${collected}/${total}</strong></div><div class="stat-chip">天级: <strong>${tC}</strong></div><div class="stat-chip">候级: <strong>${hC}</strong></div>` }
+        /* function updateQuickStats() { const el = document.getElementById('quickStats'), total = ALL_CHARS.length, collected = Object.keys(state.collection).length; const tC = ALL_CHARS.filter(c => c.rarity === R_TIAN && state.collection[c.name]).length, hC = ALL_CHARS.filter(c => c.rarity === R_HOU && state.collection[c.name]).length; el.innerHTML = `<div class="stat-chip">总抽数: <strong>${state.totalDraws}</strong></div><div class="stat-chip">已收集: <strong>${collected}/${total}</strong></div><div class="stat-chip">天级: <strong>${tC}</strong></div><div class="stat-chip">候级: <strong>${hC}</strong></div>` } */
+        function updateQuickStats() { const el = document.getElementById('quickStats'), total = ALL_CHARS.length, collected = Object.keys(state.collection).length; const tC = ALL_CHARS.filter(c => c.rarity === R_TIAN && state.collection[c.name]).length, hC = ALL_CHARS.filter(c => c.rarity === R_HOU && state.collection[c.name]).length; el.innerHTML = `<div class="stat-chip">吴门传人: <strong>${state.totalDraws}</strong></div><div class="stat-chip">天神下凡: <strong>${tC}</strong></div><div class="stat-chip">他邦探险: <strong>${state.pity}</strong></div>` }
 
         // Collection
         let collectionFilter = 'all';
