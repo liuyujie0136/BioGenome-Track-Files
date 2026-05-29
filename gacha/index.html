@@ -262,7 +262,7 @@
 
         .quick-stats {
             display: flex;
-            gap: 6px;
+            gap: 4px;
             margin-top: 12px;
             flex-wrap: wrap;
             justify-content: center
@@ -273,7 +273,7 @@
             background: rgba(201, 168, 76, .1);
             border: 1px solid rgba(201, 168, 76, .3);
             border-radius: 16px;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 600;
         }
 
@@ -619,7 +619,7 @@
 
         .filter-buttons {
             display: flex;
-            gap: 5px
+            gap: 4px
         }
 
         .filter-btn {
@@ -1368,12 +1368,12 @@
 
         .footer {
             text-align: center;
-            padding: 16px;
+            padding: 8px;
             font-size: 12px;
             font-weight: 500;
             color: #b0a090;
             border-top: 1px solid var(--border-light);
-            margin-top: 30px
+            margin-top: 12px
         }
 
         ::-webkit-scrollbar {
@@ -1819,10 +1819,11 @@
             <div class="tab-content" id="tab-collection">
                 <div class="collection-header">
                     <div class="filter-buttons">
-                        <button class="stats-table-btn" onclick="openStatsTable()">角色数值</button>
+                        <button class="stats-table-btn" onclick="openStatsTable()">数值</button>
                     </div>
                     <div class="filter-buttons">
-                        <button class="filter-btn pool-filter-btn" id="poolFilterBtn" data-filter="pool" style="display:none">本画池</button>
+                        <button class="filter-btn pool-filter-btn" id="poolFilterBtn" data-filter="pool"
+                            style="display:none">本画池</button>
                         <button class="filter-btn active" data-filter="all">全部</button>
                         <button class="filter-btn" data-filter="天">天级</button>
                         <button class="filter-btn" data-filter="侯">候级</button>
