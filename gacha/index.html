@@ -1366,6 +1366,86 @@
             color: #e74c3c
         }
 
+        .reset-menu {
+            display: none;
+            /* flex-direction: column; */
+            flex-direction: row;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .1);
+            animation: fadeInUp .2s ease;
+        }
+
+        .reset-menu.show {
+            display: flex;
+        }
+
+        .reset-menu-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-dark);
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .reset-menu-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-light);
+            background: #fff;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-dark);
+            transition: .2s;
+            text-align: center;
+        }
+
+        .reset-menu-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-red);
+            background: rgba(139, 37, 0, .05);
+        }
+
+        .reset-menu-btn.danger {
+            border-color: rgba(200, 60, 60, .3);
+            color: #c83c3c;
+        }
+
+        .reset-menu-btn.danger:hover {
+            border-color: #e74c3c;
+            color: #e74c3c;
+            background: rgba(231, 76, 60, .08);
+        }
+
+        .reset-menu-btn.cancel {
+            color: #999;
+            border-color: #ddd;
+        }
+
+        .reset-menu-btn.cancel:hover {
+            color: #666;
+            border-color: #bbb;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         .footer {
             text-align: center;
             padding: 8px;
@@ -1841,7 +1921,12 @@
                     <div class="reset-section">
                         <button class="reset-btn" onclick="exportData()">导出</button>
                         <button class="reset-btn" onclick="importData()">导入</button>
-                        <button class="reset-btn" onclick="resetAll()">重置</button>
+                        <button class="reset-btn" onclick="toggleResetMenu()">重置</button>
+                    </div>
+                    <div class="reset-menu" id="resetMenu">
+                        <button class="reset-menu-btn" onclick="resetGachaOnly()">重置抽卡记录</button>
+                        <button class="reset-menu-btn danger" onclick="resetAllData()">重置所有数据</button>
+                        <button class="reset-menu-btn cancel" onclick="closeResetMenu()">取消</button>
                     </div>
                 </div>
             </div>
@@ -2318,8 +2403,22 @@
             input.click();
         }
 
-        function resetAll() {
-            if (confirm('确定要重置所有数据吗？此操作不可恢复！')) {
+        function toggleResetMenu() {
+            const menu = document.getElementById('resetMenu');
+            menu.classList.toggle('show');
+        }
+        function closeResetMenu() {
+            document.getElementById('resetMenu').classList.remove('show');
+        }
+        function resetGachaOnly() {
+            if (confirm('确定要重置抽卡记录吗？自定义画池将保留。此操作不可恢复！')) {
+                localStorage.removeItem('jn_gacha');
+                localStorage.removeItem('jn_active_pool');
+                location.reload();
+            }
+        }
+        function resetAllData() {
+            if (confirm('确定要重置所有数据吗？包括抽卡记录和自定义画池。此操作不可恢复！')) {
                 localStorage.removeItem('jn_gacha');
                 localStorage.removeItem('jn_pools');
                 localStorage.removeItem('jn_active_pool');
@@ -2329,7 +2428,7 @@
 
         document.querySelectorAll('.nav-tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active')); tab.classList.add('active'); document.getElementById('tab-' + tab.dataset.tab).classList.add('active'); if (tab.dataset.tab === 'collection') renderCollection(); if (tab.dataset.tab === 'stats') renderStats() }) });
         document.querySelectorAll('.filter-btn').forEach(btn => { btn.addEventListener('click', () => { document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); collectionFilter = btn.dataset.filter; renderCollection() }) });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (revealDetailOpen) { closeRevealDetail(); return } ['modal', 'allResultsOverlay', 'revealOverlay', 'poolOverlay', 'poolListOverlay', 'statsTableOverlay'].forEach(id => document.getElementById(id).classList.remove('show')) } });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeResetMenu(); if (revealDetailOpen) { closeRevealDetail(); return } ['modal', 'allResultsOverlay', 'revealOverlay', 'poolOverlay', 'poolListOverlay', 'statsTableOverlay'].forEach(id => document.getElementById(id).classList.remove('show')) } });
 
         updateQuickStats();
         updatePoolToggle();
