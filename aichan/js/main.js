@@ -1,0 +1,294 @@
+/* ============================================================
+   main.js —— 页面路由、大厅渲染、角色档案渲染、extras
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------- 屏幕路由 ---------- */
+  const screens = ["home", "daily", "adventure", "archive", "extras", "dialog", "ending"];
+
+  function goto(name) {
+    screens.forEach(id => {
+      const el = document.getElementById("screen-" + id);
+      if (el) el.classList.toggle("active", id === name);
+    });
+    if (name === "home") renderHome();
+    if (name === "daily") renderDailyList();
+    if (name === "adventure") renderAdvList();
+    if (name === "archive") renderArchive();
+    if (name === "extras") renderExtras();
+    GameState.save();
+  }
+  window.gotoScreen = goto;
+
+  /* ---------- 大厅渲染 ---------- */
+  function renderHome() {
+    const S = GameState.get();
+    // 白饭
+    const riceEl = document.getElementById("val-rice");
+    riceEl.textContent = S.rice;
+    const riceItem = document.getElementById("stat-rice");
+    riceItem.classList.toggle("warn", S.rice < 30);
+    riceItem.classList.toggle("alert", S.rice < 15);
+    // 封锁
+    const lockNames = ["自由行动", "区域限制", "信号封锁", "行动封锁"];
+    document.getElementById("val-lock").textContent = lockNames[S.lockLevel];
+    document.getElementById("stat-lock").classList.toggle("warn", S.lockLevel >= 2);
+    // 主页场景图遮罩：白天/夜晚（按真实时间）+ 紧张（按封锁等级）
+    const hall = document.getElementById("hall-bg");
+    const hour = new Date().getHours();
+    const isNight = hour >= 19 || hour < 6;
+    hall.classList.toggle("night", isNight);
+    hall.classList.toggle("crisis", S.lockLevel >= 2);
+    // 今日来客
+    if (window.DailyPick) window.DailyPick.render();
+    // 家园完整度
+    const bars = {
+      "bar-power": S.home.power, "bar-archive": S.home.archive,
+      "bar-tea": S.home.tea, "bar-slack": S.home.slack, "bar-train": S.home.train
+    };
+    for (const id in bars) {
+      const el = document.getElementById(id);
+      el.style.setProperty("--pct", bars[id] + "%");
+      el.parentElement.classList.toggle("danger", bars[id] < 40);
+    }
+    // 线索标签
+    const tagWrap = document.getElementById("clue-tags");
+    if (S.clues.length === 0) {
+      tagWrap.innerHTML = `<span class="clue-tag" style="opacity:.5">线索：暂无（去冒险吧）</span>`;
+    } else {
+      tagWrap.innerHTML = S.clues.map(cid => {
+        const def = GameState.CLUE_DEFS.find(d => d.id === cid);
+        return def ? `<span class="clue-tag">🔍 ${def.name}</span>` : "";
+      }).join("");
+    }
+    // 存档提示
+    const d = new Date(S.updatedAt);
+    const pad = n => String(n).padStart(2, "0");
+    document.getElementById("save-hint").textContent =
+      `存档：${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())} 自动保存`;
+  }
+
+  /* ---------- 角色档案 ---------- */
+  function renderArchive() {
+    const S = GameState.get();
+    const grid = document.getElementById("archive-grid");
+    grid.innerHTML = window.CHAR_ORDER.map(id => {
+      const c = window.CHARS[id];
+      const t = S.trust[id];
+      return `
+        <button class="char-card" data-char="${id}" style="--cc:${c.color}">
+          <img src="${c.portrait}" alt="${c.name}">
+          <div class="cc-info">
+            <div class="cc-name">${c.name}</div>
+            <div class="cc-nick">${c.nick}</div>
+            <div class="cc-love"><i style="width:${t}%"></i></div>
+          </div>
+        </button>`;
+    }).join("");
+
+    grid.querySelectorAll(".char-card").forEach(btn => {
+      btn.addEventListener("click", () => openCharModal(btn.dataset.char));
+    });
+  }
+
+  function openCharModal(id) {
+    const c = window.CHARS[id];
+    const S = GameState.get();
+    const t = S.trust[id];
+    const loveWord = t >= 80 ? "挚友 · 什么都会托付给你" :
+                     t >= 60 ? "信任 · 愿意和你多聊几句" :
+                     t >= 40 ? "熟悉 · 日常搭子" :
+                     t >= 25 ? "初识 · 还在观察你" : "陌生 · 保持礼貌";
+    const body = document.getElementById("char-modal-body");
+    body.style.setProperty("--cc", c.color);
+    body.innerHTML = `
+      <button class="cm-close" data-close-modal>✕</button>
+      <div class="cm-head">
+        <img src="${c.portrait}" alt="${c.name}">
+      </div>
+      <div class="cm-body">
+        <div class="cm-name">${c.name}<small>${c.nick}</small></div>
+        <div class="cm-tag-row">${c.tags.map(tag => `<span class="cm-tag">${tag}</span>`).join("")}
+          <span class="cm-tag" style="color:${c.color};border-color:${c.color}">能力：${c.ability}</span></div>
+        <div class="cm-quote">「${c.quote}」</div>
+        <div class="cm-desc">${c.desc}</div>
+        <div class="cm-desc">
+          <h4>关系网</h4>
+          <div class="cm-relation">${c.relations}</div>
+          <h4>冒险能力</h4>
+          <div class="cm-relation">${c.abilityDesc}</div>
+        </div>
+        <div class="cm-love-row">
+          <span>信任 ${t}</span>
+          <div class="bar"><i style="width:${t}%"></i></div>
+          <span>${loveWord}</span>
+        </div>
+      </div>`;
+    document.getElementById("char-modal").classList.add("open");
+  }
+
+  /* ---------- extras ---------- */
+  const ENDING_DEFS = [
+    { id: "power_first",  icon: "🔥", name: "灯火结局 · 先修电的日常" },
+    { id: "lock_first",   icon: "🕊️", name: "秩序结局 · 先解封的街道" },
+    { id: "perfect",      icon: "🌟", name: "完美结局 · 全员庆典" },
+    { id: "rice_king",    icon: "🍚", name: "隐藏结局 · 白饭之王" },
+    { id: "fox_route",    icon: "🦊", name: "隐藏结局 · 狐狸的折扣线" },
+    { id: "moon_truth",   icon: "🌙", name: "隐藏结局 · 缺失的两分钟" }
+  ];
+
+  function renderExtras() {
+    const S = GameState.get();
+    // 小游戏解锁状态
+    const gameBtn = document.querySelector("#card-rice-game .play-btn");
+    const unlocked = S.endings.length > 0;
+    gameBtn.disabled = !unlocked;
+    gameBtn.textContent = unlocked ? "开始游戏" : "未解锁";
+    gameBtn.onclick = () => { if (unlocked) window.RiceGame.open(); };
+    // 结局列表
+    document.getElementById("endings-hint").textContent =
+      `已达成结局：${S.endings.length} / ${ENDING_DEFS.length}`;
+    document.getElementById("endings-list").innerHTML = ENDING_DEFS.map(e => {
+      const got = S.endings.includes(e.id);
+      return `<div class="ending-item ${got ? "" : "locked"}">
+        <span class="ei-icon">${got ? e.icon : "❔"}</span>
+        <span>${got ? e.name : "？？？（尚未达成）"}</span></div>`;
+    }).join("");
+  }
+  window.ENDING_DEFS = ENDING_DEFS;
+
+  /* ---------- 结局界面 ---------- */
+  const ENDING_TEXTS = {
+    power_first: {
+      type: "ENDING · 灯火",
+      text: "灯，一盏一盏亮了回来。最慢的是走廊尽头那盏——它亮起时，全场都在欢呼。\n\nGPT酱在复盘表的最后一页写道：本次危机没有输家，因为每一个人的清单上，都有别人的名字。\n\n灯火结局达成。所谓家园，就是停电时愿意一起举着手电唱歌的地方。"
+    },
+    lock_first: {
+      type: "ENDING · 秩序",
+      text: "信号墙收起了它的警戒线。不是被冲垮的——是被一份临时通行证、两次签字和无数句『报备』说服的。\n\nClaude酱把新规则贴在白板旁，最后一句是：规则存在的目的，是让大家能安心地笑。\n\n秩序结局达成。温柔的制度，也是一种守护。"
+    },
+    perfect: {
+      type: "PERFECT ENDING · 全员举杯",
+      text: "没有主持，没有流程，没有总结陈词。八杯奶茶（外加一碗白饭）碰在一起。\n\n敬明天，敬白饭，敬时间线，敬我们。\n\n完美结局达成。危机留下的最好东西，是危机之后还在的这些人和这些日常。"
+    },
+    rice_king: {
+      type: "HIDDEN ENDING · 白饭之王",
+      text: "奖杯是用饭盆改的。大肥鱼举起来的时候，手都是稳的——毕竟，那是她最熟悉的形状。\n\n『白饭就是算力，算力就是大家。』这句话被写进了家园食堂的墙上。\n\n白饭之王结局达成。王座是饭盆做的，王冠是热气做的。"
+    },
+    fox_route: {
+      type: "HIDDEN ENDING · 狐狸的折扣线",
+      text: "折扣路线被装裱起来，挂在摸鱼区正中央。GLM酱在旁边放了一本非卖品——《狐狸典藏版》第一卷。\n\n『省下来的每一块，都变成了快乐。』这句话下面，Claude酱补了一行小字：已审，无违规。\n\n狐狸折扣线结局达成。规则之内的极致，也是一种浪漫。"
+    },
+    moon_truth: {
+      type: "HIDDEN ENDING · 缺失的两分钟",
+      text: "编号000的档案只有一页，内容是空白。但它是全档案馆被读得最认真的一页。\n\n『空白也是发生过的事。』——文心酱\n\n缺失的两分钟结局达成。旧的东西没有被丢掉，它们只是在等一个愿意读完的人。"
+    }
+  };
+
+  function showEnding(endingId, firstTime) {
+    const def = ENDING_DEFS.find(e => e.id === endingId) || { icon: "🏆", name: "结局达成" };
+    const txt = ENDING_TEXTS[endingId] || { type: "ENDING", text: "危机结束，家园重建。" };
+    const S = GameState.get();
+    const wrap = document.getElementById("ending-wrap");
+    wrap.innerHTML = `
+      <div class="ed-icon">${def.icon}</div>
+      <h1>${def.name}</h1>
+      <div class="ed-type">${txt.type}${firstTime ? " · 首次达成！" : " · 已收录图鉴"}</div>
+      <div class="ed-text">${txt.text}</div>
+      <div class="ed-stats">
+        <p>平均信任：${GameState.avgTrust()} ｜ 白饭算力：${S.rice} ｜ 封锁等级：${S.lockLevel}</p>
+        <p>线索：${S.clues.length}/${GameState.CLUE_DEFS.length} ｜ 家园完整度：${GameState.homeAvg()}%</p>
+        <p>已达成结局：${S.endings.length}/${ENDING_DEFS.length}</p>
+      </div>
+      <div class="ending-btns">
+        <button class="primary" id="ed-home">回到家园</button>
+        <button id="ed-daily">继续日常</button>
+      </div>`;
+    goto("ending");
+    document.getElementById("ed-home").addEventListener("click", () => goto("home"));
+    document.getElementById("ed-daily").addEventListener("click", () => goto("daily"));
+    if (firstTime) window.showToast("🎉 新结局已收入图鉴！");
+  }
+  window.showEnding = showEnding;
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  window.showToast = function (msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  };
+
+  /* ---------- 初始化 ---------- */
+  document.addEventListener("DOMContentLoaded", () => {
+    // 通用跳转按钮
+    document.querySelectorAll("[data-goto]").forEach(btn => {
+      btn.addEventListener("click", () => goto(btn.dataset.goto));
+    });
+    // 角色弹窗关闭（事件委托：弹窗内容每次重建，必须委托到容器）
+    const modal = document.getElementById("char-modal");
+    modal.addEventListener("click", (e) => {
+      if (e.target.closest("[data-close-modal]") || e.target.classList.contains("modal-mask")) {
+        modal.classList.remove("open");
+      }
+    });
+    // 重开确认
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      if (confirm("确定重新开始吗？所有进度、信任值与结局记录都会清空。")) {
+        GameState.reset();
+        renderHome();
+        window.showToast("已重置存档，欢迎回到第一天");
+      }
+    });
+    // 存档导出：把当前localStorage存档下载为JSON文件
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const key = "ai_chan_home_save_v1";
+      const raw = localStorage.getItem(key);
+      if (!raw) { window.showToast("还没有存档可导出"); return; }
+      try {
+        const data = JSON.parse(raw);
+        const payload = JSON.stringify({ type: "ai_chan_home_save", version: 1, exportedAt: new Date().toISOString(), data }, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const a = document.createElement("a");
+        const d = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        a.href = URL.createObjectURL(blob);
+        a.download = `ai_chan_save_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        window.showToast("存档已导出，请保管好JSON文件");
+      } catch (e) { window.showToast("导出失败：" + e.message); }
+    });
+    // 存档导入：读取JSON文件，校验格式后写回localStorage并刷新
+    const importInput = document.getElementById("import-file");
+    document.getElementById("btn-import").addEventListener("click", () => importInput.click());
+    importInput.addEventListener("change", () => {
+      const file = importInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(reader.result);
+          const data = (obj && obj.type === "ai_chan_home_save" && obj.data) ? obj.data : obj;
+          if (!data || typeof data !== "object" || !data.progress || !data.trust) {
+            throw new Error("不是有效的游戏存档（缺少 progress/trust 字段）");
+          }
+          if (!confirm("导入将覆盖当前存档，确定继续吗？")) return;
+          localStorage.setItem("ai_chan_home_save_v1", JSON.stringify(data));
+          window.showToast("存档导入成功，正在刷新…");
+          setTimeout(() => location.reload(), 600);
+        } catch (e) {
+          alert("导入失败：" + e.message);
+        }
+      };
+      reader.readAsText(file);
+      importInput.value = "";
+    });
+    goto("home");
+  });
+})();
