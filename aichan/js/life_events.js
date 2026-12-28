@@ -76,13 +76,68 @@ window.LifeEvents = (function () {
 
   function pickEvent() {
     const S = GameState.get();
-    const pool = EVENTS.filter(e => {
-      // 简单条件：不重复选当日已发生事件
-      const today = S.progress.flags.eventLog || [];
-      return !today.some(x => x.id === e.id);
-    });
+    const todayLog = S.progress.flags.eventLog || [];
+    const pool = EVENTS.filter(e => !todayLog.some(x => x.id === e.id));
     if (pool.length === 0) return null;
     return pick(pool);
+  }
+
+  /* ---------- 对话版事件抽取 ----------
+     规则：相邻两次对话事件不得相同（跨天同样生效，依据 lastDialogEventId） */
+  function pickDialogEvent() {
+    const S = GameState.get();
+    const todayLog = S.progress.flags.eventLog || [];
+    const last = S.progress.flags.lastDialogEventId || "";
+    const pool = (window.DIALOG_EVENTS || []).filter(ev => {
+      if (ev.id === last) return false;                     // 相邻去重（跨天）
+      if (todayLog.some(x => x.id === ev.id)) return false; // 当日不重复
+      if (typeof ev.cond === "function" && !ev.cond(S, GameState)) return false;
+      return true;
+    });
+    if (pool.length === 0) return null;
+    const totalW = pool.reduce((a, b) => a + (b.weight || 10), 0);
+    let r = Math.random() * totalW;
+    const ev = pool.find(e => (r -= (e.weight || 10)) <= 0) || pool[0];
+    return ev;
+  }
+
+  /* ---------- 对话事件结算：fx应用 + 日志 + 结算横幅 ---------- */
+  function settleDialog(ev, variant) {
+    const msgs = applyFx({ fx: variant.fx });
+    const name = (window.DIALOG_EVENTS || []).find(e => e.id === ev.id);
+    GameState.log(`${name ? name.icon : "💬"} 对话事件完成（${msgs.join("，")}）`);
+    const S = GameState.get();
+    const log = S.progress.flags.eventLog || [];
+    GameState.setFlag("eventLog", [...log, { id: ev.id, t: Date.now(), settled: true, summary: msgs.join("，") }]);
+    GameState.setFlag("pendingEvent", null);
+    GameState.save();
+    renderBanner();
+    window.showToast(`${msgs.join("，")}`);
+  }
+
+  /* 从节点列表推断在场角色（保持出场顺序） */
+  function deriveCast(nodes) {
+    const seen = [];
+    for (const n of nodes) {
+      if (n.t === "say" && window.CHAR_ORDER.includes(n.w) && !seen.includes(n.w)) seen.push(n.w);
+    }
+    return seen;
+  }
+
+  /* 启动对话事件小剧场 */
+  function startDialog(ev) {
+    const variant = pick(ev.variants);
+    const sc = {
+      id: "evt_" + ev.id,
+      name: "家园动态",
+      icon: ev.icon,
+      type: "event",           // 独立类型：不计入来客图鉴，结束回主页
+      cast: deriveCast(variant.nodes),
+      nodes: variant.nodes,
+      onEnd: () => settleDialog(ev, variant)
+    };
+    document.getElementById("event-modal").classList.remove("open");
+    window.DialogEngine.start(sc, sc.type);
   }
 
   /* 计算结算摘要文本 */
@@ -100,6 +155,12 @@ window.LifeEvents = (function () {
         GameState.addTrust(cid, ev.fx.tr[cid]);
         msgs.push(`${GameState.CHAR_LABEL ? "" : ""}${window.CHAR_LABEL_SHORT[cid]}信任${ev.fx.tr[cid] > 0 ? "+" : ""}${ev.fx.tr[cid]}`);
       }
+    }
+    if (ev.fx.tr_all) {
+      for (const cid of window.CHAR_ORDER) {
+        GameState.addTrust(cid, ev.fx.tr_all);
+      }
+      msgs.push(`全员信任+${ev.fx.tr_all}`);
     }
     if (ev.fx.tr_random) {
       const cid = pick(window.CHAR_ORDER);
@@ -126,9 +187,18 @@ window.LifeEvents = (function () {
     const last = log.length ? log[log.length - 1].t : 0;
     if (Date.now() - last < INTERVAL_MS) return;
     if (Math.random() > TRIGGER_CHANCE) return;
+    // 对话版事件约占1/3；池不可用时回退纯文本
+    if (Math.random() < 0.34) {
+      const dev = pickDialogEvent();
+      if (dev) {
+        GameState.setFlag("pendingEvent", { kind: "dialog", id: dev.id, t: Date.now() });
+        GameState.save();
+        return;
+      }
+    }
     const ev = pickEvent();
     if (!ev) return;
-    GameState.setFlag("pendingEvent", { id: ev.id, t: Date.now() });
+    GameState.setFlag("pendingEvent", { kind: "text", id: ev.id, t: Date.now() });
     GameState.save();
   }
 
@@ -141,12 +211,30 @@ window.LifeEvents = (function () {
     const modal = document.getElementById("event-modal");
     if (!pending) { modal.classList.remove("open"); return; }
     const ev = EVENTS.find(e => e.id === pending.id);
-    if (!ev) {
+    const dev = (window.DIALOG_EVENTS || []).find(e => e.id === pending.id);
+    if ((!ev && !dev) || (dev && typeof window.DialogEngine === "undefined")) {
       GameState.setFlag("pendingEvent", null);
       GameState.save();
       modal.classList.remove("open");
       return;
     }
+    if (dev) {
+      // 对话版：悬念摘要 + 听一听（听完在对话结束时结算）
+      box.innerHTML = `
+        <div class="cm-body ev-modal">
+          <div class="ev-icon">${dev.icon}</div>
+          <div class="ev-title">家园动态</div>
+          <div class="ev-text">${dev.teaser}</div>
+          <button class="primary ev-confirm" data-ev-confirm>听一听</button>
+        </div>`;
+      modal.classList.add("open");
+      box.querySelector("[data-ev-confirm]").addEventListener("click", () => {
+        GameState.setFlag("lastDialogEventId", dev.id);
+        startDialog(dev);
+      });
+      return;
+    }
+    // 纯文本版：正文 + 知道了（确认即结算）
     box.innerHTML = `
       <div class="cm-body ev-modal">
         <div class="ev-icon">${ev.icon}</div>
@@ -156,7 +244,6 @@ window.LifeEvents = (function () {
       </div>`;
     modal.classList.add("open");
     box.querySelector("[data-ev-confirm]").addEventListener("click", () => {
-      // 确认后结算：应用效果+写日志+关闭弹窗+显示结算横幅
       const msgs = applyFx(ev);
       GameState.log(`${ev.icon} ${ev.text.slice(0, 14)}…（${msgs.join("，")}）`);
       const cur = GameState.get();

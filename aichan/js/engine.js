@@ -9,6 +9,17 @@
 window.DialogEngine = (function () {
   "use strict";
 
+  /* hex → rgba 字符串（预计算光晕色，避免color-mix参与filter过渡引发离散跳变） */
+  function hexToRgba(hex, alpha) {
+    if (typeof hex !== "string") return null;
+    const m = hex.trim().match(/^#([0-9a-f]{6}|[0-9a-f]{3})$/i);
+    if (!m) return null;
+    let h = m[1];
+    if (h.length === 3) h = h.split("").map(c => c + c).join("");
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
   const TYPE_SPEED = 26;      // 打字速度 ms/字
   const AUTO_DELAY = 1500;    // Auto模式停顿
 
@@ -34,7 +45,8 @@ window.DialogEngine = (function () {
     const ids = (cast || []).filter(id => window.CHARS[id]);
     row.innerHTML = ids.map((id, i) => {
       const c = window.CHARS[id];
-      return `<div class="p-slot ${i % 2 ? "far" : "near"}" data-cid="${id}" data-name="${c.name}" style="--cc:${c.hl}; --cc-text:${c.hlText}"><img src="${c.portrait}" alt="${c.name}"></div>`;
+      const soft = hexToRgba(c.hl, 0.4) || `color-mix(in srgb, ${c.hl} 40%, transparent)`;
+      return `<div class="p-slot ${i % 2 ? "far" : "near"}" data-cid="${id}" data-name="${c.name}" style="--cc:${c.hl}; --cc-text:${c.hlText}; --cc-soft:${soft}"><img src="${c.portrait}" alt="${c.name}"></div>`;
     }).join("");
     // 图片加载完成后按容器边界动态排布；再监听窗口尺寸变化
     row.querySelectorAll("img").forEach(img => {

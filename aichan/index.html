@@ -15,9 +15,9 @@
     <header class="top-bar">
       <div class="logo">Chat with AI-chans</div>
       <div class="save-btns">
-        <button class="icon-btn" id="btn-export" title="导出存档">🡇</button>
-        <button class="icon-btn" id="btn-import" title="导入存档">🡅</button>
-        <button class="icon-btn" id="btn-reset" title="重新开始">⮂</button>
+        <button class="icon-btn" id="btn-export" title="导出存档">⇩</button>
+        <button class="icon-btn" id="btn-import" title="导入存档">⇪</button>
+        <button class="icon-btn" id="btn-reset" title="重新开始">⟳</button>
       </div>
       <input type="file" id="import-file" accept=".json" style="display:none">
     </header>
@@ -28,22 +28,13 @@
     </div>
 
     <div class="status-panel">
-      <div class="status-row">
-        <div class="status-item" id="stat-rice">
-          <span class="stat-icon">🍚</span>
-          <div><b id="val-rice">100</b><i>白饭算力</i></div>
-        </div>
-        <div class="status-item" id="stat-lock">
-          <span class="stat-icon">🚧</span>
-          <div><b id="val-lock">0</b><i>封锁等级</i></div>
-        </div>
-      </div>
-      <div class="home-integrity">
-        <div class="hbar" data-name="供电"><i id="bar-power"></i><em>供电</em></div>
-        <div class="hbar" data-name="档案"><i id="bar-archive"></i><em>档案</em></div>
-        <div class="hbar" data-name="奶茶角"><i id="bar-tea"></i><em>奶茶角</em></div>
-        <div class="hbar" data-name="摸鱼区"><i id="bar-slack"></i><em>摸鱼区</em></div>
-        <div class="hbar" data-name="训练场"><i id="bar-train"></i><em>训练场</em></div>
+      <div class="stat-cards">
+        <div class="stat-card" id="stat-rice"><span class="sc-icon">🍚</span><b id="val-rice">100</b><i>白饭算力</i></div>
+        <div class="stat-card" id="stat-power"><span class="sc-icon">⚡</span><b id="val-power">100</b><i>供电</i></div>
+        <div class="stat-card" id="stat-archive"><span class="sc-icon">📚</span><b id="val-archive">20</b><i>档案</i></div>
+        <div class="stat-card" id="stat-tea"><span class="sc-icon">🧋</span><b id="val-tea">20</b><i>奶茶角</i></div>
+        <div class="stat-card" id="stat-slack"><span class="sc-icon">🛋️</span><b id="val-slack">20</b><i>摸鱼区</i></div>
+        <div class="stat-card" id="stat-train"><span class="sc-icon">💻</span><b id="val-train">20</b><i>训练场</i></div>
       </div>
       <div class="clue-tags" id="clue-tags"></div>
       <div id="life-banner"></div>
@@ -53,11 +44,12 @@
     <nav class="hall-menu">
       <div id="daily-pick-wrap" class="daily-pick"></div>
       <div id="life-pick-wrap" class="daily-pick"></div>
+      <div class="menu-divider"></div>
       <button class="menu-btn adventure" data-goto="adventure">
         <span class="mb-icon">⚡</span><b>冒险与日常</b><i>停电危机 · 日常任务</i>
       </button>
       <button class="menu-btn archive" data-goto="archive">
-        <span class="mb-icon">📖</span><b>角色档案</b><i>人设立绘 · 好感度</i>
+        <span class="mb-icon">📖</span><b>角色档案</b><i>人设立绘 · 信任度</i>
       </button>
       <button class="menu-btn extras" data-goto="extras">
         <span class="mb-icon">🎮</span><b>小屋extras</b><i>小游戏 · 结局回顾</i>

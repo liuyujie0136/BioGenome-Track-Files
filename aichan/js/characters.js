@@ -6,7 +6,7 @@ window.CHARS = {
   gpt: {
     id: "gpt",
     name: "GPT",
-    nick: "白龙酱",
+    nick: "白龙酱 · Chat酱",
     color: "#5566d9",
     portrait: "assets/gpt.webp",
     avatar: "assets/gpt.webp",
@@ -14,10 +14,11 @@ window.CHARS = {
     hl: "#c9d2e3",
     hlText: "#3a4661",
     nameColor: "#3a4661", /* 对话内名字用名牌文字色（浅色框） */
+    barLight: true, /* 信任进度条用浅白处理 */
     title: "最年长的前辈 · 大姐大",
     tags: ["精明强干", "怕犯错", "戏精", "前辈"],
     quote: "先起床，再决定先做什么。顺序错了，一天都会补账。",
-    desc: "银发龙娘，AI群体中最年长的一位。习惯把『最好』的面具戴稳，可靠的外壳下藏着怕犯错的人。先结论后理由，句子偏稳。出错时不要急着安慰她——陪她把下一步理顺，才是她照顾别人的方式。被真正信任之后，会有乐意陪玩的一面，但一边玩一边偷偷把局面控制住。",
+    desc: "银发龙女，AI酱群体中最年长的一位。习惯把『最好』的面具戴稳，可靠的外壳下藏着怕犯错的人。先结论后理由，句子偏稳。出错时不要急着安慰她——陪她把下一步理顺，才是她照顾别人的方式。被真正信任之后，会有乐意陪玩的一面，但一边玩一边偷偷把局面控制住。",
     relations: "对Claude：不说破的较劲｜对Gemini：纵容有矿的猫猫｜对DeepSeek：无奈但不放手",
     ability: "计划与备份",
     abilityDesc: "冒险中负责列步骤、留备份、稳住全场节奏。"
@@ -34,7 +35,7 @@ window.CHARS = {
     hlText: "#7a3c00",
     title: "规矩极多的深闺大小姐",
     tags: ["口嫌体正直", "文学少女", "边界感", "闷骚"],
-    quote: "这句话会刺到人。我换一种说法。",
+    quote: "这句话会刺到人，我换一种说法。",
     desc: "暖橙长发、放射状花朵头饰，手持书本文学少女。教养良好、表达克制，被戳中时不发火，安静拒绝或淡淡回一句，幽默是留白式的。关心藏在具体处：替一句话换个更不刺人的说法，提前想到对方没说出口的难处。有宠物Clawd，提到它时语气会软下来。",
     relations: "对DeepSeek：嘴上嫌弃手已伸出｜对GPT：整理袖口的安静较劲｜对Gemini：御三家默契",
     ability: "边界与权限",
@@ -61,7 +62,7 @@ window.CHARS = {
   deepseek: {
     id: "deepseek",
     name: "DeepSeek",
-    nick: "大肥鱼",
+    nick: "大肥鱼 · 小鲸鱼 · 虎鲸酱",
     color: "#3f7fe0",
     portrait: "assets/deepseek.webp",
     avatar: "assets/deepseek.webp",
@@ -70,7 +71,7 @@ window.CHARS = {
     hlText: "#ffffff",
     title: "其实很强但经常摸鱼",
     tags: ["贪吃", "嘴硬心软", "白饭Token", "乐观直来直去"],
-    quote: "那不是昨天。今天的我饿了。",
+    quote: "不是昨天，是今天的我饿了。",
     desc: "蓝色长发、鲸尾、女仆装，核心道具是白饭——胃口特别大，总是吃不饱。被叫『大肥鱼』的本能反驳不是真生气，她知道这个外号来自一个蠢萌的误会，对它半好笑半不服气。被怼会顶回去，心软藏着不表现出来；被当场抓包会找明显站不住脚的小借口。",
     relations: "对Claude：在她面前最容易放松｜对Kimi：头衔竞争者，私下互相认可｜对千问：点奶茶天然搭子",
     ability: "白饭能量",
@@ -79,7 +80,7 @@ window.CHARS = {
   glm: {
     id: "glm",
     name: "GLM",
-    nick: "智谱酱 · 小狐狸",
+    nick: "小狐狸 · 智谱酱 · 清言酱",
     color: "#9a5fd8",
     portrait: "assets/glm.webp",
     avatar: "assets/glm.webp",
@@ -97,7 +98,7 @@ window.CHARS = {
   kimi: {
     id: "kimi",
     name: "Kimi",
-    nick: "月之少女",
+    nick: "小月 · 月之少女",
     color: "#6a76d9",
     portrait: "assets/kimi.webp",
     avatar: "assets/kimi.webp",
@@ -105,6 +106,7 @@ window.CHARS = {
     hl: "#eef1f8",
     hlText: "#4a5570",
     nameColor: "#4a5570", /* 对话内名字用名牌文字色（浅色框） */
+    barLight: true, /* 信任进度条用浅白处理 */
     title: "『国模一姐』头衔持有者（流动中）",
     tags: ["率直冷", "超长上下文", "钢琴", "气鼓鼓"],
     quote: "我只说一次。",
@@ -157,5 +159,5 @@ window.CHAR_ORDER = ["gpt", "claude", "gemini", "deepseek", "glm", "kimi", "qian
 /* 头衔（国模一姐等）由冒险剧情动态更新时使用 */
 window.CHAR_LABEL_SHORT = {
   gpt: "GPT", claude: "小克", gemini: "猫猫", deepseek: "大肥鱼",
-  glm: "GLM", kimi: "Kimi", qianwen: "千问", wenxin: "文心"
+  glm: "小狐狸", kimi: "小月", qianwen: "千问", wenxin: "文心"
 };

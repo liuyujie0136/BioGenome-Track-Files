@@ -31,6 +31,7 @@ window.switchAdvTab = function (tab) {
 };
 
 window.renderAdvList = function () {
+  window.switchAdvTab("main"); // 每次进入锁定主线章节tab
   window.renderAdvListOnly();
   document.querySelectorAll(".adv-tab").forEach(btn => {
     btn.addEventListener("click", () => window.switchAdvTab(btn.dataset.advtab));

@@ -7,12 +7,14 @@ window.RiceGame = (function () {
   "use strict";
 
   const DURATION = 30;          // 秒
-  const GOOD = "🍚", BAD = "💨"; // 糊锅巴是扣分的烟
+  const GOOD = "🍚";            // 锅巴不用emoji，用深棕色焦块图形
   let running = false;
   let fieldEl = null, bowlEl = null, scoreEl = null, timeEl = null;
-  let score = 0, timeLeft = DURATION, bowlX = 50;
+  let riceCount = 0, burntCount = 0, timeLeft = DURATION, bowlX = 50;
   let spawner = null, ticker = null;
   let items = [];               // {el, x, y, v, bad}
+
+  function gain() { return Math.max(0, riceCount - burntCount * 2); }
 
   function ensureField() {
     if (document.querySelector(".ricegame-field")) return;
@@ -20,13 +22,13 @@ window.RiceGame = (function () {
     div.className = "ricegame-field";
     div.innerHTML = `
       <div class="rg-top">
-        <span>🍚 得分：<b id="rg-score">0</b>　最佳：<b id="rg-best">${GameState.get().riceGameBest || 0}</b></span>
+        <span>🍚 算力收益：<b id="rg-score">0</b>　最佳：<b id="rg-best">${GameState.get().riceGameBest || 0}</b></span>
         <span>⏱ <b id="rg-time">${DURATION}</b>s</span>
       </div>
       <div class="rg-field" id="rg-field"></div>
       <div class="rg-bottom">
         <button id="rg-quit">结束</button>
-        <div class="rg-msg">左右滑动/移动鼠标控制饭盆 · 接白饭 +1 · 躲开糊锅巴 -2</div>
+        <div class="rg-msg">左右滑动控制饭盆 · 接白饭 +1算力 · 焦锅巴 -2算力</div>
       </div>`;
     document.getElementById("app").appendChild(div);
     fieldEl = div.querySelector("#rg-field");
@@ -49,13 +51,18 @@ window.RiceGame = (function () {
     setBowl(((clientX - rect.left) / rect.width) * 100);
   }
   function onMouse(e) { if (running) onMove(e.clientX); }
-  function onTouch(e) { if (running && e.touches[0]) onMove(e.touches[0].clientX); }
+  // 阻止页面上下滚动：游戏中垂直手势一律拦截，只保留左右控制
+  function onTouch(e) {
+    if (!running || !e.touches[0]) return;
+    e.preventDefault();
+    onMove(e.touches[0].clientX);
+  }
 
   function spawn() {
     const bad = Math.random() < 0.28;
     const el = document.createElement("div");
-    el.className = "rg-fall";
-    el.textContent = bad ? BAD : GOOD;
+    el.className = "rg-fall" + (bad ? " rg-burnt" : "");
+    if (!bad) el.textContent = GOOD;
     const x = 8 + Math.random() * 84;
     el.style.left = x + "%";
     fieldEl.appendChild(el);
@@ -71,9 +78,9 @@ window.RiceGame = (function () {
       const catchY = fh - 70;
       if (it.y > catchY && it.y < catchY + 40) {
         const dx = Math.abs(it.x - bowlX);
-        if (dx < 7) {
-          if (it.bad) { score = Math.max(0, score - 2); } else { score += 1; }
-          scoreEl.textContent = score;
+        if (dx < 11) {  // 锅加大后判定范围同步放宽
+          if (it.bad) { burntCount++; } else { riceCount++; }
+          scoreEl.textContent = gain();
           it.el.remove(); items.splice(items.indexOf(it), 1);
           continue;
         }
@@ -94,10 +101,10 @@ window.RiceGame = (function () {
     if (running) return;
     ensureField();
     running = true;
-    score = 0; timeLeft = DURATION;
+    riceCount = 0; burntCount = 0; timeLeft = DURATION;
     scoreEl.textContent = "0"; timeEl.textContent = DURATION;
     document.addEventListener("mousemove", onMouse);
-    document.addEventListener("touchmove", onTouch, { passive: true });
+    document.addEventListener("touchmove", onTouch, { passive: false });
     spawner = setInterval(spawn, 520);
     ticker = setInterval(tick, 33);
     const cd = setInterval(() => { if (running) countdown(); else clearInterval(cd); }, 1000);
@@ -114,8 +121,10 @@ window.RiceGame = (function () {
     document.removeEventListener("mousemove", onMouse);
     document.removeEventListener("touchmove", onTouch);
     items.forEach(it => it.el.remove()); items = [];
+    const score = gain();
     const best = GameState.get().riceGameBest || 0;
-    const bonus = Math.min(15, Math.floor(score / 3));
+    // 接住多少饭就增加多少算力：白饭+1/个，焦锅巴-2/个，不设上限
+    const bonus = score;
     if (score > best) {
       GameState.get().riceGameBest = score;
     }
@@ -123,7 +132,7 @@ window.RiceGame = (function () {
     GameState.save();
     const msg = score > best && score > 0
       ? `新纪录 ${score}！白饭算力+${bonus}`
-      : `得分 ${score}，白饭算力+${bonus}`;
+      : `本局收益 ${score}，白饭算力+${bonus}`;
     document.querySelector(".ricegame-field").remove();
     window.showToast(msg);
   }

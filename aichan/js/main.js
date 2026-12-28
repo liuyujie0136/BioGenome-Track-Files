@@ -12,6 +12,10 @@
       const el = document.getElementById("screen-" + id);
       if (el) el.classList.toggle("active", id === name);
     });
+    // 切换屏幕后滚轮回到顶端，避免沿用上一屏的滚动位置（#app为滚动容器）
+    window.scrollTo(0, 0);
+    const app = document.getElementById("app");
+    if (app) app.scrollTop = 0;
     if (name === "home") renderHome();
     if (name === "adventure") renderAdvList();
     if (name === "archive") renderArchive();
@@ -23,16 +27,26 @@
   /* ---------- 大厅渲染 ---------- */
   function renderHome() {
     const S = GameState.get();
-    // 白饭
+    // 六张数值卡片：>80蓝 / 50-79绿 / 20-49橙 / <20红
+    function statClass(v) {
+      return v > 80 ? "n-bi" : v >= 50 ? "n-hi" : v >= 20 ? "n-md" : "n-lo";
+    }
     const riceEl = document.getElementById("val-rice");
     riceEl.textContent = S.rice;
     const riceItem = document.getElementById("stat-rice");
-    riceItem.classList.toggle("warn", S.rice < 30);
-    riceItem.classList.toggle("alert", S.rice < 15);
-    // 封锁
-    const lockNames = ["自由行动", "区域限制", "信号封锁", "行动封锁"];
-    document.getElementById("val-lock").textContent = lockNames[S.lockLevel];
-    document.getElementById("stat-lock").classList.toggle("warn", S.lockLevel >= 2);
+    ["n-bi", "n-hi", "n-md", "n-lo"].forEach(c => riceItem.classList.remove(c));
+    riceItem.classList.add(statClass(S.rice));
+    const HOME_KEYS = ["power", "archive", "tea", "slack", "train"];
+    for (const key of HOME_KEYS) {
+      const v = S.home[key];
+      const el = document.getElementById("val-" + key);
+      if (el) el.textContent = v;
+      const card = document.getElementById("stat-" + key);
+      if (card) {
+        ["n-bi", "n-hi", "n-md", "n-lo"].forEach(c => card.classList.remove(c));
+        card.classList.add(statClass(v));
+      }
+    }
     // 今日来客
     if (window.DailyPick) window.DailyPick.render();
     // 今日生活
@@ -41,16 +55,6 @@
     if (window.LifeEvents) { window.LifeEvents.maybeTrigger(); window.LifeEvents.renderModal(); window.LifeEvents.renderBanner(); }
     // 家园日志（周报卡片）
     renderLifeLog();
-    // 家园完整度
-    const bars = {
-      "bar-power": S.home.power, "bar-archive": S.home.archive,
-      "bar-tea": S.home.tea, "bar-slack": S.home.slack, "bar-train": S.home.train
-    };
-    for (const id in bars) {
-      const el = document.getElementById(id);
-      el.style.setProperty("--pct", bars[id] + "%");
-      el.parentElement.classList.toggle("danger", bars[id] < 40);
-    }
     // 线索标签（可点击查看一句话描述）
     const tagWrap = document.getElementById("clue-tags");
     if (S.clues.length === 0) {
@@ -80,7 +84,7 @@
     const wrap = document.getElementById("life-log");
     if (!wrap) return;
     const all = S.logs || [];
-    const logs = all.slice(0, 3);
+    const logs = all.slice(0, 2);
     // 最低家园条给出温和建议
     const home = S.home;
     const names = GameState.HOME_NAMES;
@@ -136,7 +140,7 @@
       const c = window.CHARS[id];
       const t = S.trust[id];
       return `
-        <button class="char-card" data-char="${id}" style="--cc:${c.color}">
+        <button class="char-card ${c.barLight ? "bar-light" : ""}" data-char="${id}" style="--cc:${c.hl}">
           <img src="${c.portrait}" alt="${c.name}">
           <div class="cc-info">
             <div class="cc-name">${c.name}</div>
@@ -160,7 +164,8 @@
                      t >= 40 ? "熟悉 · 日常搭子" :
                      t >= 25 ? "初识 · 还在观察你" : "陌生 · 保持礼貌";
     const body = document.getElementById("char-modal-body");
-    body.style.setProperty("--cc", c.color);
+    body.style.setProperty("--cc", c.hl);
+    body.classList.toggle("bar-light", !!c.barLight);
     body.innerHTML = `
       <button class="cm-close" data-close-modal>✕</button>
       <div class="cm-head">
@@ -184,7 +189,12 @@
           <span>${loveWord}</span>
         </div>
       </div>`;
-    document.getElementById("char-modal").classList.add("open");
+    const modal = document.getElementById("char-modal");
+    modal.classList.add("open");
+    // 注意：display:none状态下scrollTop赋值无效（Chrome会保留原滚动位置），
+    // 必须在弹窗显示后再归零，并追加一帧兜底
+    body.scrollTop = 0;
+    requestAnimationFrame(() => { body.scrollTop = 0; });
   }
 
   /* ---------- extras ---------- */
