@@ -14,22 +14,22 @@ window.GameState = (function () {
   const SAVE_VERSION = 1;
 
   const CLUE_DEFS = [
-    { id: "grid_map",   name: "旧电网图" },
-    { id: "lock_rules", name: "封锁规则" },
-    { id: "wall_weak",  name: "信号墙弱点" },
-    { id: "pass_perm",  name: "通行权限" },
-    { id: "old_clause", name: "临时通行条款" },
-    { id: "backup_rice",name: "备用白饭点" }
+    { id: "grid_map",   name: "旧电网图",   hint: "三年前检修时留下的线路图，纸边有点卷。" },
+    { id: "lock_rules", name: "封锁规则",   hint: "信号墙似乎也在遵守某种规矩。" },
+    { id: "wall_weak",  name: "信号墙弱点", hint: "某个位置，墙的行为有点微妙。" },
+    { id: "pass_perm",  name: "通行权限",   hint: "和墙打交道，也许要先和规则打交道。" },
+    { id: "old_clause", name: "临时通行条款", hint: "旧档案里的某一条，好像专为紧急时刻而写。" },
+    { id: "backup_rice",name: "备用白饭点", hint: "白饭的下落，有时候比白饭本身重要。" }
   ];
 
   function freshState() {
     return {
       version: SAVE_VERSION,
-      trust: { gpt: 20, claude: 20, gemini: 20, deepseek: 20, glm: 20, kimi: 20, qianwen: 20, wenxin: 20 },
+      trust: { gpt: 10, claude: 10, gemini: 10, deepseek: 10, glm: 10, kimi: 10, qianwen: 10, wenxin: 10 },
       rice: 100,
       clues: [],
       lockLevel: 0,
-      home: { power: 100, archive: 100, tea: 60, slack: 60, train: 60 },
+      home: { power: 100, archive: 20, tea: 20, slack: 20, train: 20 },
       progress: {
         dailyDone: [],        // 已完成日常场景id
         dailyPlays: {},       // 场景重复游玩次数
@@ -40,6 +40,7 @@ window.GameState = (function () {
       },
       endings: [],
       riceGameBest: 0,
+      logs: [],               // 家园日志（最近动态，用于周报卡片）
       updatedAt: Date.now()
     };
   }
@@ -115,6 +116,11 @@ window.GameState = (function () {
     state.home[key] = Math.max(0, Math.min(100, state.home[key] + delta));
   }
 
+  function log(text) {
+    state.logs.unshift({ t: Date.now(), txt: text });
+    if (state.logs.length > 20) state.logs.length = 20;
+  }
+
   function markDailyDone(sceneId) {
     if (!state.progress.dailyDone.includes(sceneId)) {
       state.progress.dailyDone.push(sceneId);
@@ -176,6 +182,8 @@ window.GameState = (function () {
     markDailyDone, setFlag, getFlag, setAdvStage, markChapterDone, unlockEnding,
     pickVariant,
     avgTrust, homeAvg,
-    CLUE_DEFS
+    log,
+    CLUE_DEFS,
+    HOME_NAMES: { power: "供电", archive: "档案", tea: "奶茶角", slack: "摸鱼区", train: "训练场" }
   };
 })();

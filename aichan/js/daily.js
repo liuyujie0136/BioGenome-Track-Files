@@ -2,14 +2,15 @@
    daily.js —— 日常模式场景列表渲染
    场景数据来自 scene_api.js 注册的 DAILY_SCENES（可扩展）
    ============================================================ */
-window.renderDailyList = function () {
+window.renderDailyList = function (containerId, hintId) {
   const S = GameState.get();
-  const list = document.getElementById("daily-scene-list");
-  const hint = document.getElementById("daily-progress-hint");
+  const list = document.getElementById(containerId || "adv-daily-list");
+  const hint = document.getElementById(hintId || "adv-daily-hint");
+  if (!list) return;
 
   const scenes = window.DAILY_SCENES;
-  hint.textContent = scenes.length
-    ? `已体验 ${S.progress.dailyDone.length} / ${scenes.length}`
+  if (hint) hint.textContent = scenes.length
+    ? `图鉴收录 ${S.progress.dailyDone.length} / ${scenes.length}`
     : "剧情包为空";
 
   if (scenes.length === 0) {
@@ -32,7 +33,6 @@ window.renderDailyList = function () {
       lastSection = sc.section;
     }
     const done = S.progress.dailyDone.includes(sc.id);
-    const plays = S.progress.dailyPlays[sc.id] || 0;
     const unlocked = typeof sc.unlock === "function" ? !!sc.unlock(S, GameState) : true;
     const vCount = sc.variants ? Object.keys(sc.variants).length : 0;
     const castText = (sc.cast || []).map(c => window.CHAR_LABEL_SHORT[c]).join("·");
@@ -42,7 +42,7 @@ window.renderDailyList = function () {
         <div class="sc-main">
           <div class="sc-name">${sc.name}${vCount > 1 ? ` <small style="color:var(--text-dim);font-weight:400">· ${vCount}种展开</small>` : ""}</div>
           <div class="sc-desc">${unlocked ? sc.desc : (sc.hint || "尚未解锁")}</div>
-          <div class="sc-cast">在场：${castText}${done ? ` · 已体验${plays}次` : ""}</div>
+          <div class="sc-cast">在场：${castText}</div>
         </div>
         <div class="sc-state ${done ? "done" : ""}">${unlocked ? (done ? "✔" : "NEW") : ""}</div>
       </button>`;
@@ -59,7 +59,7 @@ window.renderDailyList = function () {
         window.showToast(scene.hint || "条件未满足，继续相处吧");
         return;
       }
-      if (window.DialogEngine) window.DialogEngine.start(scene, "daily");
+      if (window.DialogEngine) window.DialogEngine.start(scene, "daily_manual");
     });
   });
 };

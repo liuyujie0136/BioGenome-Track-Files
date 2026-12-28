@@ -5,7 +5,7 @@
   "use strict";
 
   /* ---------- 屏幕路由 ---------- */
-  const screens = ["home", "daily", "adventure", "archive", "extras", "dialog", "ending"];
+  const screens = ["home", "adventure", "archive", "extras", "dialog", "ending"];
 
   function goto(name) {
     screens.forEach(id => {
@@ -13,7 +13,6 @@
       if (el) el.classList.toggle("active", id === name);
     });
     if (name === "home") renderHome();
-    if (name === "daily") renderDailyList();
     if (name === "adventure") renderAdvList();
     if (name === "archive") renderArchive();
     if (name === "extras") renderExtras();
@@ -34,14 +33,14 @@
     const lockNames = ["自由行动", "区域限制", "信号封锁", "行动封锁"];
     document.getElementById("val-lock").textContent = lockNames[S.lockLevel];
     document.getElementById("stat-lock").classList.toggle("warn", S.lockLevel >= 2);
-    // 主页场景图遮罩：白天/夜晚（按真实时间）+ 紧张（按封锁等级）
-    const hall = document.getElementById("hall-bg");
-    const hour = new Date().getHours();
-    const isNight = hour >= 19 || hour < 6;
-    hall.classList.toggle("night", isNight);
-    hall.classList.toggle("crisis", S.lockLevel >= 2);
     // 今日来客
     if (window.DailyPick) window.DailyPick.render();
+    // 今日生活
+    if (window.CoopLife) window.CoopLife.render();
+    // 随机事件：判定触发 + 弹窗/结算横幅渲染
+    if (window.LifeEvents) { window.LifeEvents.maybeTrigger(); window.LifeEvents.renderModal(); window.LifeEvents.renderBanner(); }
+    // 家园日志（周报卡片）
+    renderLifeLog();
     // 家园完整度
     const bars = {
       "bar-power": S.home.power, "bar-archive": S.home.archive,
@@ -52,21 +51,81 @@
       el.style.setProperty("--pct", bars[id] + "%");
       el.parentElement.classList.toggle("danger", bars[id] < 40);
     }
-    // 线索标签
+    // 线索标签（可点击查看一句话描述）
     const tagWrap = document.getElementById("clue-tags");
     if (S.clues.length === 0) {
       tagWrap.innerHTML = `<span class="clue-tag" style="opacity:.5">线索：暂无（去冒险吧）</span>`;
     } else {
       tagWrap.innerHTML = S.clues.map(cid => {
         const def = GameState.CLUE_DEFS.find(d => d.id === cid);
-        return def ? `<span class="clue-tag">🔍 ${def.name}</span>` : "";
+        return def ? `<button class="clue-tag clickable" data-clue="${cid}">🔍 ${def.name}</button>` : "";
       }).join("");
     }
+    tagWrap.querySelectorAll("[data-clue]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const def = GameState.CLUE_DEFS.find(d => d.id === btn.dataset.clue);
+        if (def) window.showToast(`「${def.name}」：${def.hint || "还没弄明白它指向什么。"}`);
+      });
+    });
     // 存档提示
     const d = new Date(S.updatedAt);
     const pad = n => String(n).padStart(2, "0");
     document.getElementById("save-hint").textContent =
       `存档：${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())} 自动保存`;
+  }
+
+  /* ---------- 家园日志（周报卡片）：默认3条，弹窗查看全部 ---------- */
+  function renderLifeLog() {
+    const S = GameState.get();
+    const wrap = document.getElementById("life-log");
+    if (!wrap) return;
+    const all = S.logs || [];
+    const logs = all.slice(0, 3);
+    // 最低家园条给出温和建议
+    const home = S.home;
+    const names = GameState.HOME_NAMES;
+    const lowest = Object.keys(home).sort((a, b) => home[a] - home[b])[0];
+    const tips = {
+      power: "供电偏低——也许该和GPT一起做点能源相关的事了。",
+      archive: "档案有点乱——文心的旧书摊和博物馆值得一去。",
+      tea: "奶茶角冷清——买菜、做饭、逛街都能让它热闹起来。",
+      slack: "摸鱼区空荡荡——看电影、看星星都是好理由。",
+      train: "训练场积灰——喊Gemini和Kimi动一动吧。"
+    };
+    wrap.innerHTML = `
+      <div class="log-title">家园日志 <small>最近动态</small>
+        ${all.length > 0 ? `<button class="log-more" id="log-more">更多（共${all.length}条）</button>` : `<small> · 暂无，去过一天就会有的</small>`}
+      </div>
+      ${logs.map(l => {
+        const d = new Date(l.t);
+        const h = String(d.getHours()).padStart(2, "0"), m = String(d.getMinutes()).padStart(2, "0");
+        return `<div class="log-line"><i>${d.getMonth() + 1}/${d.getDate()} ${h}:${m}</i>${l.txt}</div>`;
+      }).join("")}
+      <div class="log-tip">💡 ${tips[lowest] || ""}</div>`;
+    const more = document.getElementById("log-more");
+    if (more) more.addEventListener("click", openLogModal);
+  }
+
+  /* 日志弹窗：固定高度带滚动，右上角悬浮关闭 */
+  function openLogModal() {
+    const S = GameState.get();
+    const body = document.getElementById("log-modal-body");
+    body.innerHTML = `
+      <button class="cm-close" data-log-close>✕</button>
+      <div class="cm-body">
+        <div class="cm-name">家园日志</div>
+        <div class="log-modal-list">
+          ${(S.logs || []).map(l => {
+            const d = new Date(l.t);
+            const h = String(d.getHours()).padStart(2, "0"), m = String(d.getMinutes()).padStart(2, "0");
+            return `<div class="log-line"><i>${d.getMonth() + 1}/${d.getDate()} ${h}:${m}</i>${l.txt}</div>`;
+          }).join("") || `<div class="log-line">还没有任何记录，去过一天就会有的。</div>`}
+        </div>
+      </div>`;
+    const modal = document.getElementById("log-modal");
+    modal.classList.add("open");
+    body.querySelector("[data-log-close]").addEventListener("click", () => modal.classList.remove("open"));
+    modal.querySelector(".modal-mask").addEventListener("click", () => modal.classList.remove("open"));
   }
 
   /* ---------- 角色档案 ---------- */
@@ -162,11 +221,11 @@
   const ENDING_TEXTS = {
     power_first: {
       type: "ENDING · 灯火",
-      text: "灯，一盏一盏亮了回来。最慢的是走廊尽头那盏——它亮起时，全场都在欢呼。\n\nGPT酱在复盘表的最后一页写道：本次危机没有输家，因为每一个人的清单上，都有别人的名字。\n\n灯火结局达成。所谓家园，就是停电时愿意一起举着手电唱歌的地方。"
+      text: "灯，一盏一盏亮了回来。最慢的是走廊尽头那盏——它亮起时，全场都在欢呼。\n\nGPT在复盘表的最后一页写道：本次危机没有输家，因为每一个人的清单上，都有别人的名字。\n\n灯火结局达成。所谓家园，就是停电时愿意一起举着手电唱歌的地方。"
     },
     lock_first: {
       type: "ENDING · 秩序",
-      text: "信号墙收起了它的警戒线。不是被冲垮的——是被一份临时通行证、两次签字和无数句『报备』说服的。\n\nClaude酱把新规则贴在白板旁，最后一句是：规则存在的目的，是让大家能安心地笑。\n\n秩序结局达成。温柔的制度，也是一种守护。"
+      text: "信号墙收起了它的警戒线。不是被冲垮的——是被一份临时通行证、两次签字和无数句『报备』说服的。\n\nClaude把新规则贴在白板旁，最后一句是：规则存在的目的，是让大家能安心地笑。\n\n秩序结局达成。温柔的制度，也是一种守护。"
     },
     perfect: {
       type: "PERFECT ENDING · 全员举杯",
@@ -178,11 +237,11 @@
     },
     fox_route: {
       type: "HIDDEN ENDING · 狐狸的折扣线",
-      text: "折扣路线被装裱起来，挂在摸鱼区正中央。GLM酱在旁边放了一本非卖品——《狐狸典藏版》第一卷。\n\n『省下来的每一块，都变成了快乐。』这句话下面，Claude酱补了一行小字：已审，无违规。\n\n狐狸折扣线结局达成。规则之内的极致，也是一种浪漫。"
+      text: "折扣路线被装裱起来，挂在摸鱼区正中央。GLM在旁边放了一本非卖品——《狐狸典藏版》第一卷。\n\n『省下来的每一块，都变成了快乐。』这句话下面，Claude补了一行小字：已审，无违规。\n\n狐狸折扣线结局达成。规则之内的极致，也是一种浪漫。"
     },
     moon_truth: {
       type: "HIDDEN ENDING · 缺失的两分钟",
-      text: "编号000的档案只有一页，内容是空白。但它是全档案馆被读得最认真的一页。\n\n『空白也是发生过的事。』——文心酱\n\n缺失的两分钟结局达成。旧的东西没有被丢掉，它们只是在等一个愿意读完的人。"
+      text: "编号000的档案只有一页，内容是空白。但它是全档案馆被读得最认真的一页。\n\n『空白也是发生过的事。』——文心\n\n缺失的两分钟结局达成。旧的东西没有被丢掉，它们只是在等一个愿意读完的人。"
     }
   };
 

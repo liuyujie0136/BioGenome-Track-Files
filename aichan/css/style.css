@@ -1,5 +1,5 @@
 /* ============================================================
-   AI酱家园物语 —— 竖屏手机适配样式（明亮浅蓝主题）
+   AI家园物语 —— 竖屏手机适配样式（明亮浅蓝主题）
    主题：晴日天空 × 浅蓝小屋
    ============================================================ */
 :root {
@@ -112,29 +112,8 @@ a { color: var(--accent); text-decoration: none; }
   display: block;
   transition: filter .6s ease;
 }
-/* 遮罩层：白天透明，夜晚蓝黑，危机红调；transition 让变化柔和 */
-.hall-mask {
-  position: absolute; inset: 0; pointer-events: none;
-  transition: background .7s ease, box-shadow .7s ease;
-}
-.hall-bg.night .hall-photo { filter: brightness(.62) saturate(.75) hue-rotate(12deg); }
-.hall-bg.night .hall-mask {
-  background:
-    radial-gradient(2px 2px at 18% 22%, rgba(255,255,255,.9) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 64% 14%, rgba(255,255,255,.8) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 84% 30%, rgba(255,255,255,.7) 50%, transparent 51%),
-    linear-gradient(180deg, rgba(24,36,80,.52), rgba(12,20,52,.38));
-}
-.hall-bg.crisis .hall-photo { filter: brightness(.85) saturate(1.05) contrast(1.05); }
-.hall-bg.crisis .hall-mask {
-  background: linear-gradient(180deg, rgba(140,44,64,.40), rgba(96,28,48,.30));
-  box-shadow: inset 0 0 60px rgba(80,10,24,.35);
-}
-.hall-bg.night.crisis .hall-mask {
-  background:
-    radial-gradient(2px 2px at 30% 18%, rgba(255,255,255,.7) 50%, transparent 51%),
-    linear-gradient(180deg, rgba(70,22,44,.62), rgba(30,12,36,.45));
-}
+/* 主页遮罩已按需求移除：图片全天候原样展示 */
+.hall-mask { display: none; }
 
 .status-panel { padding: 12px 16px 0; }
 .status-row { display: flex; gap: 10px; margin-bottom: 10px; }
@@ -508,18 +487,18 @@ a { color: var(--accent); text-decoration: none; }
   box-shadow: 0 -6px 22px rgba(90, 130, 190, .25);
 }
 .speaker-name {
-  font-size: 16px; font-weight: 800; margin-bottom: 5px;
-  color: var(--sp-color, var(--accent));
+  font-size: 15px; font-weight: 800; margin-bottom: 6px;
+  color: var(--sp-color, var(--accent)); /* 与立绘名牌背景色一致 */
 }
 .dialog-text {
-  font-size: 17px; line-height: 1.8; min-height: 108px; color: #22355c;
+  font-size: 16px; line-height: 1.8; min-height: 100px; color: #22355c;
   user-select: text;
 }
-.dialog-text .narr { color: var(--text-dim); font-size: 15px; }
+.dialog-text .narr { color: var(--text-dim); font-size: 16px; }
 .dialog-text .sys {
-  display: inline-block; font-size: 13px; color: #a2641a;
+  display: inline-block; font-size: 16px; color: #1a1a1a; /* 系统提示固定黑色 */
   background: rgba(255, 157, 60, .12); border: 1px dashed rgba(255, 157, 60, .4);
-  padding: 2px 10px; border-radius: 10px;
+  padding: 3px 12px; border-radius: 10px;
 }
 .dialog-next-hint {
   text-align: right; font-size: 11px; color: var(--text-dim);
@@ -527,10 +506,13 @@ a { color: var(--accent); text-decoration: none; }
 }
 @keyframes bounce { 50% { transform: translateY(3px); opacity: .5; } }
 .dialog-next-hint.hidden { display: none; }
+.hidden { display: none !important; }
 
 .choice-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .choice-btn {
-  text-align: left; font-size: 14px; line-height: 1.5;
+  display: block; width: 100%;
+  text-align: left; font-size: 16px; line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: #ffffff; border: 1px solid var(--line);
   border-radius: 13px; padding: 10px 14px;
   color: #22355c;
@@ -538,7 +520,6 @@ a { color: var(--accent); text-decoration: none; }
   box-shadow: 0 1px 6px rgba(120, 160, 220, .16);
 }
 .choice-btn:active { transform: scale(.97); background: var(--accent-soft); }
-.choice-btn .ch-tag { font-size: 11px; color: var(--accent-warm); display: block; margin-top: 2px; }
 
 /* ---------- 结局界面 ---------- */
 .ending-wrap {
@@ -562,7 +543,7 @@ a { color: var(--accent); text-decoration: none; }
 #toast {
   position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(20px);
   background: rgba(35, 60, 105, .92); border: 1px solid rgba(255,255,255,.2);
-  color: #fff; font-size: 13px; padding: 9px 18px; border-radius: 22px;
+  color: #fff; font-size: 14px; padding: 9px 16px; border-radius: 20px;
   opacity: 0; pointer-events: none; transition: all .3s; z-index: 99;
   max-width: min(86vw, 420px); text-align: center;
 }
@@ -596,3 +577,101 @@ a { color: var(--accent); text-decoration: none; }
 /* 滚动条隐藏 */
 ::-webkit-scrollbar { display: none; }
 * { scrollbar-width: none; }
+
+
+/* ============ 冒险二级菜单tabs ============ */
+.adv-tabs {
+  display: flex; gap: 8px; padding: 10px 16px 0;
+}
+.adv-tab {
+  flex: 1; padding: 9px 0; border-radius: 12px;
+  background: var(--bg-card); border: 1px solid var(--line);
+  font-size: 14px; font-weight: 700; color: var(--text-dim);
+}
+.adv-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ============ 家园随机事件横幅 ============ */
+.event-banner {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-top: 10px; padding: 12px 14px;
+  background: linear-gradient(135deg, #fff7ec, #fff);
+  border: 1px solid rgba(255, 157, 60, .45);
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(255, 157, 60, .2);
+  animation: slideUp .3s ease;
+}
+.eb-icon { font-size: 26px; line-height: 1; }
+.eb-main { flex: 1; min-width: 0; }
+.eb-title { font-size: 12px; font-weight: 800; color: #a2641a; margin-bottom: 3px; }
+.eb-text { font-size: 13px; line-height: 1.7; color: #4a3a26; }
+.eb-close {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255,157,60,.15); border: 1px solid rgba(255,157,60,.4);
+  color: #a2641a; font-size: 13px;
+}
+
+/* ============ 家园日志（周报卡片） ============ */
+.life-log {
+  margin-top: 10px; padding: 12px 14px;
+  background: var(--bg-card); border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.log-title { font-size: 13px; font-weight: 800; color: #1d2f55; margin-bottom: 8px; }
+.log-title small { font-weight: 400; color: var(--text-dim); }
+.log-line {
+  font-size: 12.5px; color: #3a4c72; line-height: 1.7;
+  padding: 3px 0; border-bottom: 1px dashed var(--line);
+  display: flex; gap: 8px;
+}
+.log-line i { font-style: normal; color: var(--text-dim); flex: 0 0 auto; }
+.log-tip {
+  margin-top: 8px; font-size: 12.5px; color: #1e6e45;
+  background: rgba(46, 160, 110, .1);
+  padding: 6px 10px; border-radius: 10px;
+}
+
+/* ============ 今日生活：邀请面板 ============ */
+.life-chars {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin: 10px 0;
+}
+.life-char {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 4px; border-radius: 12px;
+  background: #fff; border: 2px solid var(--line);
+}
+.life-char img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.life-char span { font-size: 12px; font-weight: 700; color: #22355c; }
+.life-char.on { border-color: var(--cc, var(--accent)); background: rgba(90,150,220,.08); }
+.life-cost { font-size: 14px; color: #22355c; margin: 8px 0; text-align: center; }
+.life-cost b { color: #a2641a; }
+.primary.life-start {
+  width: 100%; padding: 11px 0; border-radius: 12px;
+  background: var(--accent); color: #fff; font-size: 16px; font-weight: 700;
+}
+.primary.life-start:disabled { opacity: .45; }
+.clue-tag.clickable { cursor: pointer; border-color: var(--accent); color: var(--accent); }
+
+.log-more {
+  margin-left: 8px; padding: 3px 10px;
+  border-radius: 12px; background: rgba(90, 140, 210, .1);
+  border: 1px solid var(--line);
+  font-size: 12px; color: var(--accent); vertical-align: middle;
+}
+.log-modal-list {
+  max-height: 55vh; overflow-y: auto;
+  margin-top: 10px; padding-right: 6px;
+}
+
+/* ============ 随机事件弹窗 ============ */
+.ev-modal { text-align: center; padding-top: 26px !important; }
+.ev-icon { font-size: 44px; margin-bottom: 6px; }
+.ev-title { font-size: 13px; font-weight: 800; color: #a2641a; margin-bottom: 10px; letter-spacing: 2px; }
+.ev-text { font-size: 14.5px; line-height: 1.9; color: #3a4c72; text-align: left; margin-bottom: 18px; }
+.ev-confirm {
+  width: 70%; padding: 11px 0; border-radius: 12px;
+  background: var(--accent); color: #fff; font-size: 16px; font-weight: 700;
+}
+.eb-summary {
+  margin-top: 6px; font-size: 12.5px; font-weight: 700; color: #1e6e45;
+}

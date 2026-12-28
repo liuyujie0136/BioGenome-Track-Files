@@ -58,6 +58,7 @@ window.DailyPick = (function () {
       GameState.setFlag("pickDate", today);
       GameState.setFlag("pickIds", pickForToday());
       GameState.setFlag("pickSeen", false);
+      GameState.setFlag("pickDone", {});   // 今日来客每日一次
       GameState.save();
     }
   }
@@ -71,16 +72,16 @@ window.DailyPick = (function () {
     const ids = S.progress.flags.pickIds || [];
     if (ids.length === 0) { wrap.innerHTML = ""; return; }
 
-    const dk = dateKey();
     const d = new Date();
     const dateCN = `${d.getMonth() + 1}月${d.getDate()}日`;
-    const doneCount = ids.filter(id => S.progress.dailyDone.includes(id)).length;
+    const pickDone = S.progress.flags.pickDone || {};
+    const doneCount = ids.filter(id => pickDone[id]).length;
 
     let html = `<div class="dp-title">今日来客 <small>${dateCN} · ${doneCount}/${ids.length} 已赴约</small></div>`;
     ids.forEach(id => {
       const sc = window.DAILY_SCENES.find(s => s.id === id);
       if (!sc) return;
-      const done = S.progress.dailyDone.includes(id);
+      const done = !!pickDone[id];
       const castText = (sc.cast || []).map(c => window.CHAR_LABEL_SHORT[c]).join(" · ");
       html += `
         <button class="dp-card" data-pick="${id}">
@@ -90,17 +91,39 @@ window.DailyPick = (function () {
             <div class="dp-desc">${sc.desc}</div>
             <div class="dp-cast">在场：${castText}</div>
           </div>
-          <span class="dp-badge ${done ? "done" : ""}">${done ? "可再玩" : "今日限定"}</span>
+          <span class="dp-badge ${done ? "done" : ""}">${done ? "已完成" : "今日限定"}</span>
         </button>`;
     });
     wrap.innerHTML = html;
 
     wrap.querySelectorAll(".dp-card").forEach(btn => {
       btn.addEventListener("click", () => {
-        const sc = window.DAILY_SCENES.find(s => s.id === btn.dataset.pick);
-        if (sc && window.DialogEngine) window.DialogEngine.start(sc, "daily");
+        const id = btn.dataset.pick;
+        const sc = window.DAILY_SCENES.find(s => s.id === id);
+        if (!sc || !window.DialogEngine) return;
+        // 每日一次：已完成则拦截
+        if ((GameState.get().progress.flags.pickDone || {})[id]) {
+          window.showToast("这位客人今天已经回去了，明天再约吧");
+          return;
+        }
+        // 今日来客任务不消耗白饭算力；完成后家园随机数值+2
+        sc.onEnd = () => {
+          const cur = GameState.get();
+          const doneMap = cur.progress.flags.pickDone || {};
+          GameState.setFlag("pickDone", Object.assign({}, doneMap, { [id]: true }));
+          if (cur.progress.dailyDone.includes(sc.id)) {
+            const keys = Object.keys(cur.home);
+            const k = pick(keys);
+            GameState.addHome(k, 2);
+            GameState.log(`来客场景「${sc.name}」：${GameState.HOME_NAMES[k]}+2`);
+            GameState.save();
+            window.showToast(`${GameState.HOME_NAMES[k]}+2（家园因这次相处更有生气了）`);
+          }
+        };
+        window.DialogEngine.start(sc, "daily");
       });
     });
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
     // 当天首次回到主页：轻提示（不打断，只弹一次toast）
     if (!GameState.getFlag("pickSeen", false)) {

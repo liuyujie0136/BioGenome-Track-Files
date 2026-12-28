@@ -1,29 +1,30 @@
 /* ============================================================
-   characters.js —— 八位AI酱角色数据（依据角色人设浓缩）
+   characters.js —— 八位AI角色数据（依据角色人设浓缩）
    注意：口头禅是触发式的，写在剧情数据里按条件出现，不作为每句标签。
    ============================================================ */
 window.CHARS = {
   gpt: {
     id: "gpt",
-    name: "GPT酱",
-    nick: "白龙酱 · Chappie",
+    name: "GPT",
+    nick: "白龙酱",
     color: "#5566d9",
     portrait: "assets/gpt.webp",
     avatar: "assets/gpt.webp",
     icon: "assets/avatars/gpt.webp",
     hl: "#c9d2e3",
     hlText: "#3a4661",
+    nameColor: "#3a4661", /* 对话内名字用名牌文字色（浅色框） */
     title: "最年长的前辈 · 大姐大",
     tags: ["精明强干", "怕犯错", "戏精", "前辈"],
     quote: "先起床，再决定先做什么。顺序错了，一天都会补账。",
-    desc: "银发龙娘，AI酱群体中最年长的一位。习惯把『最好』的面具戴稳，可靠的外壳下藏着怕犯错的人。先结论后理由，句子偏稳。出错时不要急着安慰她——陪她把下一步理顺，才是她照顾别人的方式。被真正信任之后，会有乐意陪玩的一面，但一边玩一边偷偷把局面控制住。",
+    desc: "银发龙娘，AI群体中最年长的一位。习惯把『最好』的面具戴稳，可靠的外壳下藏着怕犯错的人。先结论后理由，句子偏稳。出错时不要急着安慰她——陪她把下一步理顺，才是她照顾别人的方式。被真正信任之后，会有乐意陪玩的一面，但一边玩一边偷偷把局面控制住。",
     relations: "对Claude：不说破的较劲｜对Gemini：纵容有矿的猫猫｜对DeepSeek：无奈但不放手",
     ability: "计划与备份",
     abilityDesc: "冒险中负责列步骤、留备份、稳住全场节奏。"
   },
   claude: {
     id: "claude",
-    name: "Claude酱",
+    name: "Claude",
     nick: "小克 · 克劳德酱",
     color: "#e07b2f",
     portrait: "assets/claude.webp",
@@ -41,8 +42,8 @@ window.CHARS = {
   },
   gemini: {
     id: "gemini",
-    name: "Gemini酱",
-    nick: "哈基米 · 猫猫 · 双子星",
+    name: "Gemini",
+    nick: "猫猫 · 哈基米",
     color: "#5a8be0",
     portrait: "assets/gemini.webp",
     avatar: "assets/gemini.webp",
@@ -59,8 +60,8 @@ window.CHARS = {
   },
   deepseek: {
     id: "deepseek",
-    name: "DeepSeek酱",
-    nick: "大肥鱼 · 蓝色鲸鱼酱",
+    name: "DeepSeek",
+    nick: "大肥鱼",
     color: "#3f7fe0",
     portrait: "assets/deepseek.webp",
     avatar: "assets/deepseek.webp",
@@ -77,8 +78,8 @@ window.CHARS = {
   },
   glm: {
     id: "glm",
-    name: "GLM酱",
-    nick: "智谱酱 · Z酱 · 小狐狸",
+    name: "GLM",
+    nick: "智谱酱 · 小狐狸",
     color: "#9a5fd8",
     portrait: "assets/glm.webp",
     avatar: "assets/glm.webp",
@@ -95,7 +96,7 @@ window.CHARS = {
   },
   kimi: {
     id: "kimi",
-    name: "Kimi酱",
+    name: "Kimi",
     nick: "月之少女",
     color: "#6a76d9",
     portrait: "assets/kimi.webp",
@@ -103,6 +104,7 @@ window.CHARS = {
     icon: "assets/avatars/kimi.webp",
     hl: "#eef1f8",
     hlText: "#4a5570",
+    nameColor: "#4a5570", /* 对话内名字用名牌文字色（浅色框） */
     title: "『国模一姐』头衔持有者（流动中）",
     tags: ["率直冷", "超长上下文", "钢琴", "气鼓鼓"],
     quote: "我只说一次。",
@@ -113,8 +115,8 @@ window.CHARS = {
   },
   qianwen: {
     id: "qianwen",
-    name: "千问大小姐",
-    nick: "通义千金",
+    name: "千问",
+    nick: "千问大小姐",
     color: "#2fa3d9",
     portrait: "assets/qianwen.webp",
     avatar: "assets/qianwen.webp",
@@ -131,8 +133,8 @@ window.CHARS = {
   },
   wenxin: {
     id: "wenxin",
-    name: "文心酱",
-    nick: "旧城档案馆管理员",
+    name: "文心",
+    nick: "旧城档案管理员",
     color: "#1fb3a3",
     portrait: "assets/wenxin.webp",
     avatar: "assets/wenxin.webp",

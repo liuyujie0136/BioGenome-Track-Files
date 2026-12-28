@@ -45,9 +45,11 @@ window.DialogEngine = (function () {
     watchRowSize();
   }
 
-  /* 动态排布：立绘保持原始高度（远/近两档），成员间等间距（可重叠），
-     以容器左右边界为基准：首位贴左、末位贴右，两端立绘完整不越界。
-     展示区高度变化（如出现选项）时通过 ResizeObserver 自动重排。 */
+  /* 动态排布：
+     - 讲话人立绘 = 基准高度(0.84×展示区高)，非讲话人 = 讲话人的60%
+     - gap = min(0, (W-Σw)/(n-1))：可重叠、无正间隙；放得下时整体居中
+     - 首尾贴边不越界；展示区变矮（选项出现）时由 ResizeObserver 自动重排
+     - 高度随说话人实时变化：每次高亮切换后重新计算 */
   function layoutPortraits() {
     const row = $("portrait-row");
     if (!row) return;
@@ -57,36 +59,37 @@ window.DialogEngine = (function () {
     const slots = [...row.querySelectorAll(".p-slot")];
     const n = slots.length;
     if (n === 0) return;
-    const hFracOf = slot => slot.classList.contains("far") ? 0.76 : 0.84;
     const ratioOf = slot => {
       const img = slot.querySelector("img");
       return (img.naturalWidth && img.naturalHeight)
         ? img.naturalWidth / img.naturalHeight
         : 0.558; // 立绘默认比例，防未加载
     };
-    // 固定原高度，等比宽度
-    const widths = slots.map(slot => H * hFracOf(slot) * ratioOf(slot));
+    const BASE = 0.84 * H;                 // 讲话人基准高度（与原"近层"一致）
+    const heights = slots.map(slot =>
+      slot.classList.contains("speaking") ? BASE : BASE * 0.6);
+    const widths = slots.map((slot, i) => heights[i] * ratioOf(slot));
+    const totalW = widths.reduce((a, b) => a + b, 0);
+    // gap 最大为 0：总宽不足容器时整体居中（成员间零间隙），超出时均匀负gap重叠
+    let x;
+    if (n === 1) {
+      x = (W - widths[0]) / 2;
+    } else {
+      const gap = Math.min(0, (W - totalW) / (n - 1));
+      if (gap === 0) x = (W - totalW) / 2;   // 零间隙时整簇居中，两侧留白但不越界
+      else x = 0;                            // 超出时首位贴左、末位贴右
+      slots.forEach((slot, i) => {
+        slot.style.left = x + "px";
+        x += widths[i] + gap;
+      });
+    }
     slots.forEach((slot, i) => {
-      let x;
-      if (n === 1) {
-        x = (W - widths[i]) / 2;
-      } else {
-        // 等间距：gap = (W - Σw) / (n-1)，可为负（重叠），首位贴左边界、末位贴右边界
-        const totalW = widths.reduce((a, b) => a + b, 0);
-        const gap = (W - totalW) / (n - 1);
-        x = i === 0 ? 0 : null;
-        if (i > 0) {
-          const prev = [...slots].slice(0, i).reduce((a, s, j) => a + widths[j] + gap, 0);
-          x = prev;
-        }
-      }
+      if (n === 1) slot.style.left = x + "px";
       slot.style.position = "absolute";
-      slot.style.left = x + "px";
       slot.style.bottom = "0";
-      slot.style.height = (H * hFracOf(slot)) + "px";
+      slot.style.height = heights[i] + "px";
       slot.style.transform = "none";
       slot.style.margin = "0";
-
     });
   }
   /* 展示区尺寸变化（选项出现/收起、转屏）时自动重排 */
@@ -101,9 +104,11 @@ window.DialogEngine = (function () {
   window.addEventListener("resize", layoutPortraits);
 
   function highlightCast(speakerId) {
-    // 立绘舞台：说话者提到最顶层并高亮；旁白/系统提示时全员压暗
+    // 立绘舞台：说话者提到最顶层并高亮；旁白时保留上一说话人的高亮与高度
     document.querySelectorAll("#portrait-row .p-slot").forEach(slot => {
-      const speaking = !!speakerId && slot.dataset.cid === speakerId;
+      const speaking = speakerId
+        ? slot.dataset.cid === speakerId
+        : slot.classList.contains("speaking"); // 无新说话人→维持现状
       slot.classList.toggle("speaking", speaking);
       slot.style.zIndex = speaking ? "30" : "1";
     });
@@ -111,6 +116,7 @@ window.DialogEngine = (function () {
     document.querySelectorAll("#cast-strip img").forEach(img => {
       img.classList.toggle("speaking", !!speakerId && img.dataset.cid === speakerId);
     });
+    layoutPortraits(); // 高度实时随说话人变化
   }
 
   function updateStatus() {
@@ -200,7 +206,8 @@ window.DialogEngine = (function () {
     if (n.t === "say") {
       const ch = window.CHARS[n.w];
       $("speaker-name").textContent = ch ? ch.name : "";
-      if (ch) $("speaker-name").style.setProperty("--sp-color", ch.color);
+      // 名牌文字色：浅色高亮的角色（GPT/Kimi）用名牌文字色，其余用名牌背景色
+      if (ch) $("speaker-name").style.setProperty("--sp-color", ch.nameColor || ch.hl);
       highlightCast(n.w);
       typeText(n);
       return;
@@ -209,6 +216,8 @@ window.DialogEngine = (function () {
     if (n.t === "narr" || n.t === "sys") {
       if (!n.s) { advance(); return; }
       $("speaker-name").textContent = n.t === "sys" ? "⚠ 系统" : "";
+      // 旁白/系统提示时标签恢复中性色，不跟随上一个角色
+      $("speaker-name").style.setProperty("--sp-color", n.t === "sys" ? "#8a6a3c" : "#5a7196");
       highlightCast(null);
       typeText(n);
       return;
@@ -241,7 +250,7 @@ window.DialogEngine = (function () {
       opts.forEach((o, oi) => {
         const btn = document.createElement("button");
         btn.className = "choice-btn";
-        btn.innerHTML = `${o.label}${o.tag ? `<span class="ch-tag">${o.tag}</span>` : ""}`;
+        btn.innerHTML = o.label; // 奖励不显示在按钮上，选择后以toast反馈（惊喜感）
         btn.addEventListener("click", () => {
           stopTimers();
           list.innerHTML = "";
@@ -311,10 +320,15 @@ window.DialogEngine = (function () {
     stopTimers();
     const endNode = (c && c.endNode) || {};
     // 进度结算
+    // daily=今日来客（计入图鉴）；daily_manual=日常任务入口手动游玩（仅体验，不计入）
     if (c.type === "daily") GameState.markDailyDone(c.scene.id);
     if (c.type === "adventure") {
       GameState.markChapterDone(c.scene.id);
       GameState.setAdvStage((c.scene.index || 0) + 1);
+    }
+    // 场景自带结算钩子（今日生活任务的奖励在此发放）
+    if (typeof c.scene.onEnd === "function") {
+      try { c.scene.onEnd(); } catch (e) { console.warn("[onEnd]", e.message, e.stack); }
     }
     GameState.save();
     // 结局判定
@@ -326,7 +340,7 @@ window.DialogEngine = (function () {
       const first = GameState.unlockEnding(ending);
       window.showEnding(ending, first);
     } else {
-      window.gotoScreen(c.type === "adventure" ? "adventure" : "home");
+      window.gotoScreen(c.type === "adventure" ? "adventure" : (c.type === "daily_manual" ? "adventure" : "home"));
     }
   }
 

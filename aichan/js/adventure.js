@@ -14,7 +14,30 @@ window.ADV_CHAPTERS = [];
 function registerChapter(ch) { window.ADV_CHAPTERS.push(ch); }
 
 /* ---------- 章节列表渲染 ---------- */
+/* 冒险界面二级菜单：主线章节 / 日常任务 */
+window.switchAdvTab = function (tab) {
+  document.querySelectorAll(".adv-tab").forEach(b =>
+    b.classList.toggle("active", b.dataset.advtab === tab));
+  document.getElementById("adv-chapter-list").classList.toggle("hidden", tab !== "main");
+  document.getElementById("adv-daily-list").classList.toggle("hidden", tab !== "daily");
+  const hint = document.getElementById("adv-progress-hint");
+  if (tab === "daily") {
+    window.renderDailyList("adv-daily-list", "adv-daily-hint");
+    const S = GameState.get();
+    hint.textContent = `图鉴收录 ${S.progress.dailyDone.length} / ${window.DAILY_SCENES.length}`;
+  } else {
+    window.renderAdvListOnly();
+  }
+};
+
 window.renderAdvList = function () {
+  window.renderAdvListOnly();
+  document.querySelectorAll(".adv-tab").forEach(btn => {
+    btn.addEventListener("click", () => window.switchAdvTab(btn.dataset.advtab));
+  });
+};
+
+window.renderAdvListOnly = function () {
   const S = GameState.get();
   const list = document.getElementById("adv-chapter-list");
   const hint = document.getElementById("adv-progress-hint");
@@ -70,7 +93,7 @@ window.renderAdvList = function () {
       { t: "say", w: "kimi", s: "记录：第一次闪灯，十九点零三分。信号墙升起，十九点零五分。……两分钟。这两分钟里发生了什么，没有记录。" },
       { t: "say", w: "deepseek", s: "等一下，先等等。谁动了我的白饭？锅是空的！今晚的锅是空的！" },
       { t: "say", w: "gpt", s: "先别下结论，分头确认。停电原因、墙的来源、白饭的去向——一件一件来。" },
-      { t: "say", w: "wenxin", s: "停电记录先看旧档案。三年前有一次，来源我确认过。" },
+      { t: "say", w: "wenxin", s: "停电的记录，先翻旧档案——三年前有过一次，来源我一条一条确认过。旧档案不在多，在于查过、可用。" },
       { t: "say", w: "gemini", s: "信号墙？猫猫哈气了。哈——三秒。好，Pro模式，先扫外围。" },
       { t: "say", w: "qianwen", s: "别慌，本小姐先盘点物资。手电、蜡烛、奶茶储备——都有数。" },
       { t: "say", w: "glm", s: "封锁之前先算通行券成本。狐狸不做亏本生意，尤其是现在。" },
@@ -93,7 +116,7 @@ window.renderAdvList = function () {
           { t: "say", w: "gemini", s: "哈——三秒。……坐标在这儿。猫猫这次记了。" }
         ] }
       ] },
-      { t: "say", w: "gpt", s: "今晚先稳住。所有人回大厅集合，睡觉前别单独靠近墙。" },
+      { t: "say", w: "gpt", s: "今晚先稳住，都听我一句：所有人回大厅集合，睡觉前谁也别单独靠近那面墙。……墙还没认识你之前，最好别急着硬认识。" },
       { t: "sys", s: "封锁等级 0 → 1（区域限制）。异象之夜开始。" },
       { t: "end" }
     ]
@@ -108,12 +131,12 @@ window.renderAdvList = function () {
     unlock: (S) => S.progress.advStage >= 1,
     nodes: [
       { t: "narr", s: "第二天上午。客厅的白板前，全员到齐——一个不落，连平时最晚起的大肥鱼都到了。气氛比昨晚稳了一些，但也就一些。没有人说『没事了』，因为墙还在那里。" },
-      { t: "say", w: "gpt", s: "我列三步：查电源、查封锁、查白饭。三步都有人负责，才有第二天的太阳。备份我做。" },
+      { t: "say", w: "gpt", s: "我列三步：查电源、查封锁、查白饭。三步都得有人负责，我们才有第二天的太阳。至于备份嘛……自然是我做。别露出那种表情哦，备份是刚需，不是强迫症。" },
       { t: "say", w: "claude", s: "边界先说清楚。谁负责哪段，越界要报备——危机里最贵的代价，是重复劳动。" },
       { t: "say", w: "qianwen", s: "资源我来调度。请客可以，浪费不行。本小姐的账，从今天起是战略账。" },
       { t: "say", w: "deepseek", s: "我负责吃……不是，我负责白饭能量。白饭就是全队的算力，这个我懂。" },
       { t: "say", w: "glm", s: "通行券和优惠券，两者本质一样。狐狸负责成本，顺带负责你们想不到的部分。" },
-      { t: "say", w: "kimi", s: "时间线和长文档。别给我重复信息，我只说一次的事不会说第二次。" },
+      { t: "say", w: "kimi", s: "我认领时间线和长文档。……重复的信息就不用发我了。我只说一次的事，不会说第二遍——包括这一句本身，也已经说过一遍了。" },
       { t: "say", w: "gemini", s: "侦察我包了。Flash快，Pro准——猫猫现在是两种都在线的状态！" },
       { t: "say", w: "wenxin", s: "我负责确认来源。旧图不是旧，是没人维护。三年前的账，今天要续上。" },
       { t: "choice", opts: [
@@ -198,14 +221,14 @@ window.renderAdvList = function () {
     unlock: (S) => S.progress.advStage >= 3,
     nodes: [
       { t: "narr", s: "第三天。坏消息比日出先到：信号墙一夜之间长进了走廊。封锁等级升到2——行李进出受限制，档案室被隔在了对侧。文心看到那面墙的时候，什么都没说，只是把轮椅掉了个头。" },
-      { t: "say", w: "gemini", s: "缺口周期九十秒！猫猫可以冲，猫猫身法好！哈——三秒，冲！" },
+      { t: "say", w: "gemini", s: "缺口周期九十秒！猫猫可以冲哦，猫猫身法很好的！哈——三秒，冲！……好啦好啦，我知道你还想说什么，但我就是想去！" },
       { t: "say", w: "claude", s: "不行。没有权限，冲进去只会升级封锁。你的身法再好，墙不会感动。" },
       { t: "say", w: "gpt", s: "先别吵。Gemini，你冲的收益是什么？Claude，你的替代方案是什么？" },
-      { t: "say", w: "qianwen", s: "本小姐去谈通行证。谈不拢再请客——请客也要按预算来。" },
+      { t: "say", w: "qianwen", s: "本小姐去谈通行证。谈不拢嘛，再请客——不过请客也要按预算来哦。本小姐的慷慨，向来是有数字支撑的。" },
       { t: "say", w: "glm", s: "请客不如算券。狐狸的折扣路线，此刻正式投标。" },
       { t: "say", w: "kimi", s: "记录：Gemini提议硬冲，Claude反对，GPT要求先出方案。时间线清清楚楚，情绪嘛……还在排队，等方案落地了再放行。" },
       { t: "say", w: "wenxin", s: "旧规则里有一条临时通行条款。来源确认过，但需要两个人签字。" },
-      { t: "say", w: "deepseek", s: "签字能换白饭吗。……好吧，我严肃的。签字换白饭能量，行吗。" },
+      { t: "say", w: "deepseek", s: "签字能换白饭吗。……好啦好啦，我严肃的。签字，换白饭能量，行不行嘛。……你点头了？成交。这大概是我这辈子签得最值的字。" },
       { t: "choice", opts: [
         { label: "支持Gemini硬冲", tag: "封锁升级风险", fx: { tr: { gemini: 3 }, tr: { claude: -4 }, flag: { charged: true }, lock: 1 }, reply: [
           { t: "narr", s: "九十秒倒数。Gemini蹿过缺口——第三秒，墙追上来了。" },
@@ -274,14 +297,14 @@ window.renderAdvList = function () {
           { t: "sys", s: "折扣线生效。封锁与供电同时推进。" }
         ] },
         { label: "让大肥鱼的白饭能量先顶上", tag: "白饭方向", fx: { flag: { ending_dir: "rice" }, tr: { deepseek: 6 }, rice: 8 }, cond: (S, G) => G.hasClue("backup_rice") && S.trust.deepseek >= 50, reply: [
-          { t: "say", w: "deepseek", s: "备用白饭，下锅！全队的算力，从这一锅开始回血！" },
+          { t: "say", w: "deepseek", s: "备用白饭——下锅！！全队的算力，就从这一锅开始回血！……都闻到了吧？没闻到也假装闻到了，这是士气的一部分！" },
           { t: "say", w: "deepseek", s: "……鼻子认过的米，一粒都不会少。这是大肥鱼的信用。" },
           { t: "sys", s: "白饭算力满格。所有系统获得能量加成。" }
         ] }
       ] },
       { t: "narr", s: "执行阶段。有人深吸了一口气，有人把袖子捋了捋。三分钟倒计时，开始。" },
-      { t: "say", w: "kimi", s: "九十秒，缺口开启。……六十秒。……三十秒。全员，最后检查。" },
-      { t: "say", w: "wenxin", s: "等等。这两分钟的错位——我知道答案了。" },
+      { t: "say", w: "kimi", s: "九十秒，缺口开启。……六十秒。……三十秒。全员，最后检查——别看别处，看我这里。……好，我们可以开始了。" },
+      { t: "say", w: "wenxin", s: "等等。这两分钟的错位……等等，我好像知道答案了。刚才一直在想哪里不对劲——原来是它。是那两分钟，在自己开口说话。" },
       { t: "say", w: "kimi", s: "……说。" },
       { t: "say", w: "wenxin", s: "三年前的临时断电……是被合并掉的记录。合并它的人，大概只是想让档案看起来『完整』——可真正完整的档案，应该留着那两分钟的空白。空白，也是发生过的事。" },
       { t: "say", w: "wenxin", s: "但真正完整的档案，应该留着那两分钟。旧的东西，不是为了证明新而存在的。" },
@@ -302,8 +325,8 @@ window.renderAdvList = function () {
       { t: "say", w: "gpt", s: "复盘，三步走：停电原因、封锁原因、谁差点犯错。……第三项我先自首：我的清单，漏了蜡烛。就这么写上，别替我描补。" },
       { t: "say", w: "claude", s: "新规则三条：权限、边界、不永久破墙。第四条临时加的——留一盏灯。" },
       { t: "say", w: "qianwen", s: "奶茶角恢复！本小姐请客，团购券先领。三十块不是钱吗——是两杯奶茶。" },
-      { t: "say", w: "deepseek", s: "白饭恢复。谁再动我的白饭，我就……我就再吃一碗。" },
-      { t: "say", w: "gemini", s: "猫猫恢复！哈气三秒——软。这次是开心的哈气，顺便给全员一人一句夸！" },
+      { t: "say", w: "deepseek", s: "白饭恢复！谁再动我的白饭，我就……我就再吃一碗吓唬他。……说出来自己都饿了，先吃一碗压压惊。" },
+      { t: "say", w: "gemini", s: "猫猫恢复啦！哈气三秒——软软的，这次是开心的那种哈气哦！顺便给全员一人一句夸：大家，都很棒！想听长的可以排队！" },
       { t: "say", w: "glm", s: "摸鱼基金恢复。提案继续。狐狸顺便宣布：折扣路线已收录进《狐狸典藏版》，非卖品。" },
       { t: "say", w: "kimi", s: "时间线，归档完毕。缺失的两分钟，编号000——它排在所有记录之前。不是因为它最重要，是因为它等得最久。" },
       { t: "say", w: "wenxin", s: "旧电网图，更新完毕。来源：本次危机；验证人：全员。……你看，旧的东西，今天续上了。它等的这一天，我们也等到了。" },
@@ -337,7 +360,7 @@ window.renderAdvList = function () {
           { t: "narr", s: "没有主持，没有流程。八杯奶茶（外加一碗白饭）碰在一起。" },
           { t: "say", w: "gpt", s: "敬明天。" },
           { t: "say", w: "deepseek", s: "敬白饭！" },
-          { t: "say", w: "kimi", s: "敬时间线。……敬我们。" },
+          { t: "say", w: "kimi", s: "敬时间线。……也敬我们。敬每一个把小事记下来的人——记下来的日子，才不会真的过去。" },
           { t: "narr", s: "窗外，天空蓝得像什么都没发生过。屋子里，所有人都知道发生过什么——并且都还在。" }
         ] }
       ] },
