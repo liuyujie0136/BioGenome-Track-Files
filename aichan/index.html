@@ -23,7 +23,7 @@
     </header>
 
     <div class="hall-bg" id="hall-bg">
-      <img class="hall-photo" src="assets/hall.webp" alt="homepage_img">
+      <img class="hall-photo" src="assets/hall.webp" alt="家园大厅全景">
       <div class="hall-mask"></div>
     </div>
 
@@ -46,13 +46,13 @@
       <div id="life-pick-wrap" class="daily-pick"></div>
       <div class="menu-divider"></div>
       <button class="menu-btn adventure" data-goto="adventure">
-        <span class="mb-icon">⚡</span><b>冒险与日常</b><i>停电危机 · 日常任务</i>
+        <span class="mb-icon">⚡</span><b>冒险与日常</b>
       </button>
       <button class="menu-btn archive" data-goto="archive">
-        <span class="mb-icon">📖</span><b>角色档案</b><i>人设立绘 · 信任度</i>
+        <span class="mb-icon">📖</span><b>角色档案</b>
       </button>
       <button class="menu-btn extras" data-goto="extras">
-        <span class="mb-icon">🎮</span><b>小屋extras</b><i>小游戏 · 结局回顾</i>
+        <span class="mb-icon">🎮</span><b>小屋extras</b>
       </button>
     </nav>
 
@@ -104,6 +104,24 @@
     </div>
   </section>
 
+  <!-- 结局回顾浮窗（六结局解锁列表） -->
+  <div class="modal" id="recap-modal">
+    <div class="modal-mask"></div>
+    <div class="modal-body" id="recap-modal-body"></div>
+  </div>
+
+  <!-- 章节完成弹窗（返回家园/下一章） -->
+  <div class="modal" id="chapter-modal">
+    <div class="modal-mask"></div>
+    <div class="modal-body" id="chapter-modal-body"></div>
+  </div>
+
+  <!-- 结局回顾弹窗（extras结局卡片点击） -->
+  <div class="modal" id="ending-modal">
+    <div class="modal-mask"></div>
+    <div class="modal-body" id="ending-modal-body"></div>
+  </div>
+
   <!-- ============ 小屋extras ============ -->
   <section id="screen-extras" class="screen">
     <header class="top-bar sub-bar">
@@ -114,13 +132,8 @@
     <div class="extras-wrap">
       <div class="extras-card" id="card-rice-game">
         <h3>🍚 白饭能量</h3>
-        <p>帮大肥鱼接住白饭，为家园补充算力。（通关冒险后解锁）</p>
-        <button class="play-btn" disabled>未解锁</button>
-      </div>
-      <div class="extras-card" id="card-endings">
-        <h3>🏆 结局回顾</h3>
-        <p id="endings-hint">已达成结局：0 / 6</p>
-        <div class="endings-list" id="endings-list"></div>
+        <p>帮大肥鱼接住白饭，为家园补充算力。随时可玩，算力是回溯主线的能量来源。</p>
+        <button class="play-btn">开始游戏</button>
       </div>
     </div>
   </section>
@@ -193,6 +206,7 @@
 <script src="js/coop_life.js"></script>
 <script src="js/life_events.js"></script>
 <script src="js/daily_pick.js"></script>
+<script src="js/home_values.js"></script>
 <script src="js/adventure.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/ricegame.js"></script>

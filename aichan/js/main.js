@@ -16,7 +16,7 @@
     window.scrollTo(0, 0);
     const app = document.getElementById("app");
     if (app) app.scrollTop = 0;
-    if (name === "home") renderHome();
+    if (name === "home") { GameState.decayDaily(); renderHome(); if (window.HomeValues) window.HomeValues.check(); }
     if (name === "adventure") renderAdvList();
     if (name === "archive") renderArchive();
     if (name === "extras") renderExtras();
@@ -97,8 +97,9 @@
       train: "训练场积灰——喊Gemini和Kimi动一动吧。"
     };
     wrap.innerHTML = `
-      <div class="log-title">家园日志 <small>最近动态</small>
-        ${all.length > 0 ? `<button class="log-more" id="log-more">更多（共${all.length}条）</button>` : `<small> · 暂无，去过一天就会有的</small>`}
+      <div class="log-title">
+        <span class="log-name">家园日志</span>
+        ${all.length > 0 ? `<button class="log-more" id="log-more">更多（共${all.length}条）</button>` : `<small>暂无，去过一天就会有的</small>`}
       </div>
       ${logs.map(l => {
         const d = new Date(l.t);
@@ -110,6 +111,38 @@
     if (more) more.addEventListener("click", openLogModal);
   }
 
+  /* ---------- 周报：家园数值一周走势（SVG迷你折线图） ---------- */
+  const SPARK_COLORS = { power: "#2563b8", archive: "#a2683a", tea: "#d46a9e", slack: "#1e7a4d", train: "#6d5ac2" };
+  function weeklySparkline(S) {
+    const hist = (S.homeHistory || []).slice(-7);
+    if (hist.length < 2) return "";
+    const W = 340, H = 110, pad = 26;
+    const keys = ["power", "archive", "tea", "slack", "train"];
+    const names = GameState.HOME_LABELS || { power: "供电", archive: "档案", tea: "奶茶角", slack: "摸鱼区", train: "训练场" };
+    const n = hist.length;
+    const px = i => pad + (i * (W - pad * 2)) / (n - 1);
+    const py = v => H - pad - (v / 100) * (H - pad * 1.6);
+    let lines = "";
+    keys.forEach(k => {
+      const pts = hist.map((r, i) => `${px(i).toFixed(1)},${py(r[k] || 0).toFixed(1)}`).join(" ");
+      lines += `<polyline points="${pts}" fill="none" stroke="${SPARK_COLORS[k]}" stroke-width="2" stroke-linejoin="round"/>`;
+    });
+    const dayLabels = hist.map((r, i) =>
+      `<text x="${px(i)}" y="${H - 6}" font-size="9" text-anchor="middle" fill="#8a9ab5">${r.d}</text>`).join("");
+    const legend = keys.map(k =>
+      `<span style="display:inline-flex;align-items:center;gap:3px;margin-right:8px">
+        <i style="width:8px;height:8px;border-radius:50%;background:${SPARK_COLORS[k]};display:inline-block"></i>
+        <small style="color:var(--text-dim)">${names[k]}</small></span>`).join("");
+    return `<div class="weekly-report">
+      <div class="wr-title">📊 本周家园走势（数值下限5，每日小幅衰减）</div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#f4f8ff;border-radius:12px">
+        <line x1="${pad}" y1="${py(50)}" x2="${W - pad}" y2="${py(50)}" stroke="#dfe9f7" stroke-dasharray="3 3"/>
+        ${lines}${dayLabels}
+      </svg>
+      <div style="margin:4px 0 2px">${legend}</div>
+    </div>`;
+  }
+
   /* 日志弹窗：固定高度带滚动，右上角悬浮关闭 */
   function openLogModal() {
     const S = GameState.get();
@@ -118,8 +151,10 @@
       <button class="cm-close" data-log-close>✕</button>
       <div class="cm-body">
         <div class="cm-name">家园日志</div>
+        ${weeklySparkline(S)}
+        <div class="log-modal-hint">仅展示最近100条 · 完整日志随存档一并导出</div>
         <div class="log-modal-list">
-          ${(S.logs || []).map(l => {
+          ${(S.logs || []).slice(0, 100).map(l => {
             const d = new Date(l.t);
             const h = String(d.getHours()).padStart(2, "0"), m = String(d.getMinutes()).padStart(2, "0");
             return `<div class="log-line"><i>${d.getMonth() + 1}/${d.getDate()} ${h}:${m}</i>${l.txt}</div>`;
@@ -207,25 +242,63 @@
     { id: "moon_truth",   icon: "🌙", name: "隐藏结局 · 缺失的两分钟" }
   ];
 
+  /* 结局回顾弹窗：点击已达成的结局卡片查看结局文案（与过主线时一致） */
+  function openEndingModal(endingId) {
+    const def = ENDING_DEFS.find(e => e.id === endingId);
+    const txt = ENDING_TEXTS[endingId] || { type: "ENDING", text: "" };
+    if (!def) return;
+    const body = document.getElementById("ending-modal-body");
+    body.innerHTML = `
+      <button class="cm-close" data-end-close>✕</button>
+      <div class="cm-body">
+        <div class="ed-icon">${def.icon}</div>
+        <div class="cm-name">${def.name}</div>
+        <div class="ed-type">${txt.type}</div>
+        <div class="ed-text">${txt.text}</div>
+      </div>`;
+    const modal = document.getElementById("ending-modal");
+    modal.classList.add("open");
+    body.scrollTop = 0;
+    body.querySelector("[data-end-close]").addEventListener("click", () => modal.classList.remove("open"));
+    modal.querySelector(".modal-mask").addEventListener("click", () => modal.classList.remove("open"));
+  }
+
   function renderExtras() {
     const S = GameState.get();
-    // 小游戏解锁状态
+    // 小游戏直接可玩（无需主线通关）
     const gameBtn = document.querySelector("#card-rice-game .play-btn");
-    const unlocked = S.endings.length > 0;
-    gameBtn.disabled = !unlocked;
-    gameBtn.textContent = unlocked ? "开始游戏" : "未解锁";
-    gameBtn.onclick = () => { if (unlocked) window.RiceGame.open(); };
-    // 结局列表
-    document.getElementById("endings-hint").textContent =
-      `已达成结局：${S.endings.length} / ${ENDING_DEFS.length}`;
-    document.getElementById("endings-list").innerHTML = ENDING_DEFS.map(e => {
-      const got = S.endings.includes(e.id);
-      return `<div class="ending-item ${got ? "" : "locked"}">
-        <span class="ei-icon">${got ? e.icon : "❔"}</span>
-        <span>${got ? e.name : "？？？（尚未达成）"}</span></div>`;
-    }).join("");
+    gameBtn.disabled = false;
+    gameBtn.textContent = "开始游戏";
+    gameBtn.onclick = () => window.RiceGame.open();
+    renderEndingsRecap();
   }
   window.ENDING_DEFS = ENDING_DEFS;
+
+  /* ---------- 结局回顾浮窗（六结局解锁列表 → 点击看文案） ---------- */
+  window.openRecapModal = function () {
+    const S = GameState.get();
+    const body = document.getElementById("recap-modal-body");
+    body.innerHTML = `
+      <button class="cm-close" data-recap-close>✕</button>
+      <div class="cm-body">
+        <div class="cm-name">结局回顾</div>
+        <div class="log-modal-hint">已达成 ${S.endings.length} / ${ENDING_DEFS.length} · 点击结局查看文案</div>
+        ${ENDING_DEFS.map(e => {
+          const got = S.endings.includes(e.id);
+          return `<button class="ending-item ${got ? "unlocked" : "locked"}" data-ending="${e.id}" ${got ? "" : "disabled"}>
+            <span class="ei-icon">${got ? e.icon : "❔"}</span>
+            <span>${got ? e.name : "？？？（尚未达成）"}</span></button>`;
+        }).join("")}
+      </div>`;
+    const modal = document.getElementById("recap-modal");
+    modal.classList.add("open");
+    body.scrollTop = 0;
+    body.querySelector("[data-recap-close]").addEventListener("click", () => modal.classList.remove("open"));
+    modal.querySelector(".modal-mask").addEventListener("click", () => modal.classList.remove("open"));
+    body.querySelectorAll(".ending-item.unlocked").forEach(btn => {
+      btn.addEventListener("click", () => openEndingModal(btn.dataset.ending));
+    });
+  };
 
   /* ---------- 结局界面 ---------- */
   const ENDING_TEXTS = {
@@ -259,6 +332,7 @@
     const def = ENDING_DEFS.find(e => e.id === endingId) || { icon: "🏆", name: "结局达成" };
     const txt = ENDING_TEXTS[endingId] || { type: "ENDING", text: "危机结束，家园重建。" };
     const S = GameState.get();
+    const allEndings = S.endings.length >= ENDING_DEFS.length;
     const wrap = document.getElementById("ending-wrap");
     wrap.innerHTML = `
       <div class="ed-icon">${def.icon}</div>
@@ -271,15 +345,54 @@
         <p>已达成结局：${S.endings.length}/${ENDING_DEFS.length}</p>
       </div>
       <div class="ending-btns">
-        <button class="primary" id="ed-home">回到家园</button>
-        <button id="ed-daily">继续日常</button>
-      </div>`;
+        <button class="primary" id="ed-rewind">回溯</button>
+        <button id="ed-home" ${allEndings ? "" : "disabled title='解锁全部6个结局后开放'"}>返回家园</button>
+      </div>
+      <p class="ed-rewind-hint">${allEndings
+        ? "全部结局已解锁：可自由回溯，或直接返回家园随意重游主线。"
+        : "回溯将消耗白饭算力20、供电20，可重新选择不同分支；解锁全部6个结局后，无需回溯即可直接返回家园。"}</p>`;
     goto("ending");
+    document.getElementById("ed-rewind").addEventListener("click", () => {
+      if (window.rewindMainStory) window.rewindMainStory();
+    });
     document.getElementById("ed-home").addEventListener("click", () => goto("home"));
-    document.getElementById("ed-daily").addEventListener("click", () => goto("daily"));
     if (firstTime) window.showToast("🎉 新结局已收入图鉴！");
   }
   window.showEnding = showEnding;
+
+  /* ---------- 章节完成弹窗：返回家园 / 下一章 ---------- */
+  window.showChapterDone = function (scene) {
+    const body = document.getElementById("chapter-modal-body");
+    const nextIdx = (scene.index || 0) + 1;
+    const next = (window.ADV_CHAPTERS || []).find(c => c.index === nextIdx);
+    body.innerHTML = `
+      <button class="cm-close" data-ch-close>✕</button>
+      <div class="cm-body">
+        <div class="ed-icon">✅</div>
+        <div class="cm-name">「${scene.name}」完成！</div>
+        <div class="ed-type">主线进度已保存</div>
+        <div class="ending-btns" style="margin-top:14px">
+          <button id="chd-next" class="primary">${next ? "下一章 · " + next.name : "继续冒险"}</button>
+          <button id="chd-home">返回家园</button>
+        </div>
+      </div>`;
+    const modal = document.getElementById("chapter-modal");
+    modal.classList.add("open");
+    body.scrollTop = 0;
+    const close = () => modal.classList.remove("open");
+    body.querySelector("[data-ch-close]").addEventListener("click", close);
+    modal.querySelector(".modal-mask").addEventListener("click", close);
+    document.getElementById("chd-next").addEventListener("click", () => {
+      close();
+      if (next) {
+        window.DialogEngine.start(next, "adventure"); // 直接进入下一章对话
+      } else {
+        goto("adventure");
+        window.renderAdvList();
+      }
+    });
+    document.getElementById("chd-home").addEventListener("click", () => { close(); goto("home"); });
+  };
 
   /* ---------- toast ---------- */
   let toastTimer = null;

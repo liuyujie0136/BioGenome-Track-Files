@@ -29,18 +29,21 @@ window.GameState = (function () {
       rice: 100,
       clues: [],
       lockLevel: 0,
-      home: { power: 100, archive: 20, tea: 20, slack: 20, train: 20 },
+      home: { power: 60, archive: 20, tea: 20, slack: 20, train: 20 },
       progress: {
         dailyDone: [],        // 已完成日常场景id
         dailyPlays: {},       // 场景重复游玩次数
         variantHistory: {},   // 场景id → 最近游玩的变体key队列（避免连续重复）
         advStage: 0,          // 冒险章节进度（0=尚未开始）
         chapterDone: [],      // 已通关章节id
+        choiceHistory: {},    // 章节id → {选项序号:true}（历史所有选过的选项，回溯用）
         flags: {}             // 剧情标记，如 first_impression, king_title_holder
       },
       endings: [],
       riceGameBest: 0,
-      logs: [],               // 家园日志（最近动态，用于周报卡片）
+      logs: [],               // 家园日志（不设上限，随存档全量导出）
+      homeHistory: [],        // 周报数据：[{d:"M/D", power,archive,tea,slack,train}] 最近7天
+      lastDecay: "",          // 上次每日衰减的日期（YYYY-M-D）
       updatedAt: Date.now()
     };
   }
@@ -90,35 +93,124 @@ window.GameState = (function () {
     save();
   }
 
-  /* ---------- 状态变更原语（对话选项调用） ---------- */
+  /* ---------- 状态变更原语（对话选项调用） ----------
+     所有数值变动在此集中写日志，保证家园日志完整记录每一条增减（格式：名称±N，无空格） */
+  const HOME_LABELS = { power: "供电", archive: "档案", tea: "奶茶角", slack: "摸鱼区", train: "训练场" };
+
+  /* ---------- 日志批处理：一个事件的多项数值变化合并进同一条日志 ----------
+     用法：beginLogBatch() → (触发数值变动) → endLogBatch("事件名")
+     产出格式："事件名（变化1，变化2，…）"；无变化时仅事件名 */
+  let logBatch = null;
+  function beginLogBatch() { logBatch = { parts: [] }; }
+  function endLogBatch(prefix) {
+    const parts = logBatch ? logBatch.parts.slice() : [];
+    logBatch = null;
+    const uniq = [];
+    parts.forEach(t => { if (uniq.indexOf(t) === -1) uniq.push(t); });
+    log(uniq.length ? `${prefix}（${uniq.join("，")}）` : prefix);
+  }
+  function inBatch() { return !!logBatch; }
+
+  function logStat(text) {
+    if (!text) return;
+    if (logBatch) logBatch.parts.push(text);
+    else log(text);
+  }
+
+  /* ---------- 每日衰减 + 周报快照 ---------- */
+  const HOME_DECAY = { power: 5, archive: 2, tea: 2, slack: 2, train: 2 };
+  const HOME_MIN = 5;
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+  function decayDaily() {
+    const today = todayKey();
+    if (state.lastDecay === today) return false;
+    state.lastDecay = today;
+    beginLogBatch();
+    for (const k in HOME_DECAY) {
+      const old = state.home[k];
+      state.home[k] = Math.max(HOME_MIN, state.home[k] - HOME_DECAY[k]);
+      const dd = state.home[k] - old;
+      if (dd !== 0) logBatch.parts.push(`${HOME_LABELS[k]}${dd}`);
+    }
+    endLogBatch("🏠 新的一天，家园开始运转");
+    pushHomeSnapshot(today.replace(/^\d{4}-/, ""));
+    save();
+    return true;
+  }
+  function pushHomeSnapshot(label) {
+    const snap = { d: label, power: state.home.power, archive: state.home.archive,
+                   tea: state.home.tea, slack: state.home.slack, train: state.home.train };
+    state.homeHistory.push(snap);
+    if (state.homeHistory.length > 7) state.homeHistory = state.homeHistory.slice(-7);
+  }
+
   function addTrust(charId, delta) {
-    if (!(charId in state.trust)) return;
+    if (!(charId in state.trust) || !delta) return;
     const old = state.trust[charId];
     state.trust[charId] = Math.max(0, Math.min(100, old + delta));
+    const d = state.trust[charId] - old;
+    if (d !== 0) {
+      const label = (window.CHAR_LABEL_SHORT && window.CHAR_LABEL_SHORT[charId]) || charId;
+      logStat(`${label}信任${d > 0 ? "+" : ""}${d}`);
+    }
+  }
+
+  /* 批量信任（如"全员信任+2"只记一条日志） */
+  function addTrustBulk(ids, delta) {
+    if (!delta) return;
+    let any = false;
+    ids.forEach(id => {
+      if (!(id in state.trust)) return;
+      state.trust[id] = Math.max(0, Math.min(100, state.trust[id] + delta));
+      any = true;
+    });
+    if (any) logStat(`全员信任${delta > 0 ? "+" : ""}${delta}`);
   }
 
   function addRice(delta) {
+    if (!delta) return;
+    const old = state.rice;
     state.rice = Math.max(0, Math.min(100, state.rice + delta));
+    const d = state.rice - old;
+    if (d !== 0) logStat(`白饭算力${d > 0 ? "+" : ""}${d}`);
   }
 
   function addClue(clueId) {
-    if (!state.clues.includes(clueId)) state.clues.push(clueId);
+    if (!state.clues.includes(clueId)) {
+      state.clues.push(clueId);
+      const def = CLUE_DEFS.find(d => d.id === clueId);
+      logStat(`获得线索「${def ? def.name : clueId}」`);
+    }
   }
 
   function hasClue(clueId) { return state.clues.includes(clueId); }
 
   function setLock(level) {
+    const old = state.lockLevel;
     state.lockLevel = Math.max(0, Math.min(3, level));
+    if (state.lockLevel !== old) logStat(`封锁等级${old}→${state.lockLevel}`);
   }
 
   function addHome(key, delta) {
-    if (!(key in state.home)) return;
+    if (!(key in state.home) || !delta) return;
+    const old = state.home[key];
     state.home[key] = Math.max(0, Math.min(100, state.home[key] + delta));
+    const d = state.home[key] - old;
+    if (d !== 0) logStat(`${HOME_LABELS[key] || key}${d > 0 ? "+" : ""}${d}`);
+  }
+
+  /* 回溯用：记录章节内选过的选项（永久历史，跨回溯保留） */
+  function recordChoice(sceneId, optIndex) {
+    if (!state.progress.choiceHistory[sceneId]) state.progress.choiceHistory[sceneId] = {};
+    state.progress.choiceHistory[sceneId][optIndex] = true;
   }
 
   function log(text) {
     state.logs.unshift({ t: Date.now(), txt: text });
-    if (state.logs.length > 20) state.logs.length = 20;
+    /* 不设上限：完整日志随存档导出；界面只展示最近100条 */
   }
 
   function markDailyDone(sceneId) {
@@ -132,6 +224,7 @@ window.GameState = (function () {
   function getFlag(key, def) { return (key in state.progress.flags) ? state.progress.flags[key] : def; }
 
   function setAdvStage(n) { state.progress.advStage = Math.max(state.progress.advStage, n); }
+  function setAdvStageTo(n) { state.progress.advStage = n; } // 回溯用：允许下调
 
   /* ---------- 随机变体系统 ----------
      同一场景配置多个变体(variant)时，每次进入随机挑选一个，
@@ -179,6 +272,8 @@ window.GameState = (function () {
     get: () => state,
     save, reset,
     addTrust, addRice, addClue, hasClue, setLock, addHome,
+    addTrustBulk, recordChoice, setAdvStageTo,
+    beginLogBatch, endLogBatch, decayDaily, pushHomeSnapshot, HOME_LABELS,
     markDailyDone, setFlag, getFlag, setAdvStage, markChapterDone, unlockEnding,
     pickVariant,
     avgTrust, homeAvg,

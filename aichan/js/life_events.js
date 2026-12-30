@@ -103,9 +103,12 @@ window.LifeEvents = (function () {
 
   /* ---------- 对话事件结算：fx应用 + 日志 + 结算横幅 ---------- */
   function settleDialog(ev, variant) {
+    const def = (window.DIALOG_EVENTS || []).find(e => e.id === ev.id);
+    // 单次结算：批处理收集数值变化 → 合并为一条日志；msgs仅供横幅展示
+    GameState.beginLogBatch();
     const msgs = applyFx({ fx: variant.fx });
+    GameState.endLogBatch(`${def ? def.icon : "💬"} 小剧场「${def ? (def.name || def.teaser.slice(0, 10)) : ""}」`);
     const name = (window.DIALOG_EVENTS || []).find(e => e.id === ev.id);
-    GameState.log(`${name ? name.icon : "💬"} 对话事件完成（${msgs.join("，")}）`);
     const S = GameState.get();
     const log = S.progress.flags.eventLog || [];
     GameState.setFlag("eventLog", [...log, { id: ev.id, t: Date.now(), settled: true, summary: msgs.join("，") }]);
@@ -244,8 +247,10 @@ window.LifeEvents = (function () {
       </div>`;
     modal.classList.add("open");
     box.querySelector("[data-ev-confirm]").addEventListener("click", () => {
+      // 单次结算：批处理内执行fx（合并日志），msgs从返回值取得（仅供横幅）
+      GameState.beginLogBatch();
       const msgs = applyFx(ev);
-      GameState.log(`${ev.icon} ${ev.text.slice(0, 14)}…（${msgs.join("，")}）`);
+      GameState.endLogBatch(`${ev.icon} 家园动态「${ev.text.slice(0, 12)}…」`);
       const cur = GameState.get();
       const log = cur.progress.flags.eventLog || [];
       GameState.setFlag("eventLog", [...log, { id: ev.id, t: pending.t, settled: true, summary: msgs.join("，") }]);

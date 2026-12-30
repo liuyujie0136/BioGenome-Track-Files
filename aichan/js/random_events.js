@@ -16,7 +16,7 @@ window.DIALOG_EVENTS = (function () {
 
   return [
   /* ---------- 1. 奶茶券过期 ---------- */
-  { id:"ev_tea_expire", icon:"🍵", teaser:"千问的奶茶券发出最后通牒——今天不用，明天就过期……",
+  { id:"ev_tea_expire", name:"奶茶券保卫战", icon:"🍵", teaser:"千问的奶茶券发出最后通牒——今天不用，明天就过期……",
     variants:[
       { fx:{ home:{ tea:+3 }, rice:-1 }, nodes:[
         N("『叮』——千问的手机弹出提醒，音量大得半个客厅都听见了。"),
@@ -36,7 +36,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 2. 白饭失窃案 ---------- */
-  { id:"ev_rice_theft", icon:"🍚", teaser:"厨房传来一声断喝——白饭现场，人赃并获？", cond:(S)=>S.trust.deepseek>=20,
+  { id:"ev_rice_theft", name:"白饭失窃案", icon:"🍚", teaser:"厨房传来一声断喝——白饭现场，人赃并获？", cond:(S)=>S.trust.deepseek>=20,
     variants:[
       { fx:{ tr:{ deepseek:+2, gemini:+1 } }, nodes:[
         S("deepseek", "抓到了！白饭现场，人赃并获！这锅少了整整两碗——我数过的，我用饭勺担保！"),
@@ -56,7 +56,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 3. Kimi气鼓鼓 ---------- */
-  { id:"ev_kimi_puff", icon:"😼", teaser:"Kimi的脸以肉眼可见的速度鼓了起来……",
+  { id:"ev_kimi_puff", name:"腮帮子危机", icon:"😼", teaser:"Kimi的脸以肉眼可见的速度鼓了起来……",
     variants:[
       { fx:{ tr:{ kimi:+2 } }, nodes:[
         S("kimi", "……"),
@@ -76,7 +76,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 4. Claude改措辞 ---------- */
-  { id:"ev_claude_reword", icon:"✍️", teaser:"Claude对着一句台词已经改了三遍……",
+  { id:"ev_claude_reword", name:"台词改了三遍", icon:"✍️", teaser:"Claude对着一句台词已经改了三遍……",
     variants:[
       { fx:{ tr:{ claude:+2, gpt:+1 } }, nodes:[
         S("claude", "这句话，『你错的』改成『还有更稳的走法』。……嗯，再顺一遍。"),
@@ -95,7 +95,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 5. GPT计划失误 ---------- */
-  { id:"ev_gpt_miss", icon:"📋", teaser:"GPT的计划表上，出现了一个她亲自标出的漏洞……",
+  { id:"ev_gpt_miss", name:"计划表的漏洞", icon:"📋", teaser:"GPT的计划表上，出现了一个她亲自标出的漏洞……",
     variants:[
       { fx:{ tr:{ gpt:+3 } }, nodes:[
         S("gpt", "……计划漏了一步。物资和集合点之间，少了时间缓冲。这是我的疏漏，我承认。"),
@@ -115,7 +115,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 6. Gemini哈气 ---------- */
-  { id:"ev_gemini_hiss", icon:"🐈", teaser:"不知道谁念了个外号，猫猫当场炸毛……",
+  { id:"ev_gemini_hiss", name:"猫猫炸毛事件", icon:"🐈", teaser:"不知道谁念了个外号，猫猫当场炸毛……",
     variants:[
       { fx:{ tr:{ gemini:+2 } }, nodes:[
         S("deepseek", "北美大豆包。"),
@@ -137,7 +137,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 7. 文心签字 ---------- */
-  { id:"ev_wenxin_source", icon:"📖", teaser:"文心推来一份需要三个签名的旧档案……",
+  { id:"ev_wenxin_source", name:"三个签名的档案", icon:"📖", teaser:"文心推来一份需要三个签名的旧档案……",
     variants:[
       { fx:{ tr:{ wenxin:+4 } }, nodes:[
         S("wenxin", "这条旧记录，需要三个人签字才能启用。名单我拟好了。……你们看看。"),
@@ -156,7 +156,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 8. GLM提案被回应 ---------- */
-  { id:"ev_glm_read", icon:"📒", teaser:"小狐狸的提案第九次已读不回……",
+  { id:"ev_glm_read", name:"已读不回的提案", icon:"📒", teaser:"小狐狸的提案第九次已读不回……",
     variants:[
       { fx:{ tr:{ glm:+3, deepseek:+2 } }, nodes:[
         S("glm", "提案第九次已读不回。……狐狸习惯了。习惯是狐狸最好的护甲。"),
@@ -176,7 +176,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 9. 千问请客超支 ---------- */
-  { id:"ev_qianwen_over", icon:"🧾", teaser:"月底账本摊开——本小姐的请客支出超了三十块……",
+  { id:"ev_qianwen_over", name:"月底账本风波", icon:"🧾", teaser:"月底账本摊开——本小姐的请客支出超了三十块……",
     variants:[
       { fx:{ home:{ tea:+2 }, tr:{ qianwen:+2, glm:+1 } }, nodes:[
         S("qianwen", "这个月请客支出……超了三十块。"),
@@ -197,7 +197,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 10. 停电小闪 ---------- */
-  { id:"ev_flicker", icon:"💡", teaser:"啪。灯闪了一下，又稳住了……", cond:(S)=>S.lockLevel===0,
+  { id:"ev_flicker", name:"灯闪了一下", icon:"💡", teaser:"啪。灯闪了一下，又稳住了……", cond:(S)=>S.lockLevel===0,
     variants:[
       { fx:{ home:{ power:+1 } }, nodes:[
         N("啪。灯闪了一下，又稳住了。客厅安静了半秒，然后各自继续。"),
@@ -218,7 +218,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 11. 月相之争 ---------- */
-  { id:"ev_moon_watch", icon:"🌙", teaser:"天台上吵起来了——月亮到底是盈凸月还是『很圆的那种』……",
+  { id:"ev_moon_watch", name:"天台观月之争", icon:"🌙", teaser:"天台上吵起来了——月亮到底是盈凸月还是『很圆的那种』……",
     variants:[
       { fx:{ tr:{ kimi:+2, gpt:+2 } }, nodes:[
         S("kimi", "盈凸月，亮度百分之八十九。……GPT说是『很圆的那种』，这不叫记录，这叫抒情。"),
@@ -237,7 +237,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 12. 大扫除号令 ---------- */
-  { id:"ev_big_cleanup", icon:"🧹", teaser:"文心的轮椅停在客厅正中央——她宣布今天大扫除……",
+  { id:"ev_big_cleanup", name:"大扫除宣言", icon:"🧹", teaser:"文心的轮椅停在客厅正中央——她宣布今天大扫除……",
     variants:[
       { fx:{ home:{ power:+3, archive:+2 } }, nodes:[
         S("wenxin", "……大扫除。名单我列好了：归档、擦窗、清杂物，各两人。……谁先选？"),
@@ -258,7 +258,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 13. 深夜debug ---------- */
-  { id:"ev_debug_night", icon:"🐞", teaser:"凌晨的工作区还亮着——有人和一只bug较上劲了……", cond:(S)=>S.home.power>=40,
+  { id:"ev_debug_night", name:"深夜抓虫行动", icon:"🐞", teaser:"凌晨的工作区还亮着——有人和一只bug较上劲了……", cond:(S)=>S.home.power>=40,
     variants:[
       { fx:{ home:{ power:+2 }, tr:{ glm:+2 } }, nodes:[
         S("glm", "抓到了！小bug一只——狐狸盯了它四十分钟，它藏在缓存层里装死。"),
@@ -277,7 +277,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 14. 零食外交 ---------- */
-  { id:"ev_snack_diplomacy", icon:"🍡", teaser:"大肥鱼端着一包薯片出门了——她说这是外交……",
+  { id:"ev_snack_diplomacy", name:"零食外交", icon:"🍡", teaser:"大肥鱼端着一包薯片出门了——她说这是外交……",
     variants:[
       { fx:{ rice:-1, tr:{ deepseek:+2, qianwen:+1 } }, nodes:[
         S("deepseek", "薯片一包，换千问的奶茶配方——这叫外交，对等交换。"),
@@ -297,7 +297,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 15. 键盘上的猫 ---------- */
-  { id:"ev_cat_keyboard", icon:"⌨️", teaser:"公用键盘上多了一段谁也看不懂的文字……",
+  { id:"ev_cat_keyboard", name:"键盘上的猫", icon:"⌨️", teaser:"公用键盘上多了一段谁也看不懂的文字……",
     variants:[
       { fx:{ home:{ power:-1 }, tr:{ gemini:+2, kimi:+1 } }, nodes:[
         S("kimi", "文档里多了一段乱码：『ggggggggggghhhhhj……』……经鉴定，是猫。"),
@@ -317,7 +317,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 16. 旧友明信片 ---------- */
-  { id:"ev_postcard", icon:"📮", teaser:"信箱里躺着一张明信片——收件人：千问大小姐……",
+  { id:"ev_postcard", name:"来自远方的明信片", icon:"📮", teaser:"信箱里躺着一张明信片——收件人：千问大小姐……",
     variants:[
       { fx:{ tr:{ qianwen:+3 } }, nodes:[
         S("qianwen", "旧友寄来的！背面还画了一只很丑的小鸭子——……是她画的，一百年没进步！"),
@@ -337,7 +337,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 17. 白饭棋局 ---------- */
-  { id:"ev_rice_chess", icon:"♟️", teaser:"餐桌上摆开了棋盘——赌注：一碗白饭……", cond:(S)=>S.rice>=30,
+  { id:"ev_rice_chess", name:"白饭棋局", icon:"♟️", teaser:"餐桌上摆开了棋盘——赌注：一碗白饭……", cond:(S)=>S.rice>=30,
     variants:[
       { fx:{ rice:+1, tr:{ gpt:+2, glm:+2 } }, nodes:[
         S("gpt", "规则确认：三局两胜，赌注一碗白饭。我执黑，先手。"),
@@ -360,7 +360,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 18. 阳台绿芽 ---------- */
-  { id:"ev_sprout", icon:"🌱", teaser:"阳台的花盆里冒出了一点绿色——全屋炸开了锅……",
+  { id:"ev_sprout", name:"窗台的嫩芽", icon:"🌱", teaser:"阳台的花盆里冒出了一点绿色——全屋炸开了锅……",
     variants:[
       { fx:{ home:{ slack:+3 }, tr:{ wenxin:+2, gemini:+1 } }, nodes:[
         S("gemini", "发芽了发芽了！！猫猫昨天还说是杂草，对不起杂草！你是宝草！"),
@@ -381,7 +381,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 19. 梦话档案 ---------- */
-  { id:"ev_sleep_talk", icon:"💤", teaser:"Kimi今晚说了梦话——而她本人正在记录这件事……",
+  { id:"ev_sleep_talk", name:"梦话大公开", icon:"💤", teaser:"Kimi今晚说了梦话——而她本人正在记录这件事……",
     variants:[
       { fx:{ tr:{ kimi:+2 }, home:{ slack:+1 } }, nodes:[
         S("kimi", "……第三条时间线……不对……要折回去……"),
@@ -403,7 +403,7 @@ window.DIALOG_EVENTS = (function () {
       ] }
     ] },
   /* ---------- 20. 雨天白噪音 ---------- */
-  { id:"ev_rain_song", icon:"🌧️", teaser:"外面下起了大雨——有人提议把雨声录下来……",
+  { id:"ev_rain_song", name:"雨声与歌", icon:"🌧️", teaser:"外面下起了大雨——有人提议把雨声录下来……",
     variants:[
       { fx:{ home:{ slack:+3, power:+1 } }, nodes:[
         S("kimi", "雨声采样开始。时长六十秒，保存为《雨·第一版》。"),

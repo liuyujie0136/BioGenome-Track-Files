@@ -106,21 +106,25 @@ window.DailyPick = (function () {
           window.showToast("这位客人今天已经回去了，明天再约吧");
           return;
         }
-        // 今日来客任务不消耗白饭算力；完成后家园随机数值+2
-        sc.onEnd = () => {
-          const cur = GameState.get();
-          const doneMap = cur.progress.flags.pickDone || {};
-          GameState.setFlag("pickDone", Object.assign({}, doneMap, { [id]: true }));
-          if (cur.progress.dailyDone.includes(sc.id)) {
-            const keys = Object.keys(cur.home);
-            const k = pick(keys);
-            GameState.addHome(k, 2);
-            GameState.log(`来客场景「${sc.name}」：${GameState.HOME_NAMES[k]}+2`);
-            GameState.save();
-            window.showToast(`${GameState.HOME_NAMES[k]}+2（家园因这次相处更有生气了）`);
+        // 今日来客任务不消耗白饭算力；重复游玩时家园随机数值+2
+        // 注意：用包装场景，不污染共享的DAILY_SCENES对象（否则图鉴手动游玩也会带上奖励钩子）
+        const wrapped = Object.assign({}, sc, {
+          onEnd: () => {
+            const cur = GameState.get();
+            const doneMap = cur.progress.flags.pickDone || {};
+            GameState.setFlag("pickDone", Object.assign({}, doneMap, { [id]: true }));
+            if (cur.progress.dailyDone.includes(sc.id)) {
+              const keys = Object.keys(cur.home);
+              const k = pick(keys);
+              GameState.beginLogBatch();
+              GameState.addHome(k, 2);
+              GameState.endLogBatch(`☕ 来客赴约「${sc.name}」`);
+              GameState.save();
+              window.showToast(`${GameState.HOME_NAMES[k]}+2（家园因这次相处更有生气了）`);
+            }
           }
-        };
-        window.DialogEngine.start(sc, "daily");
+        });
+        window.DialogEngine.start(wrapped, "daily");
       });
     });
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }

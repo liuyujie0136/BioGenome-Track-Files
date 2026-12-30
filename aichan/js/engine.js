@@ -142,11 +142,12 @@ window.DialogEngine = (function () {
   }
 
   /* fx效果应用 + toast反馈 */
-  function applyFx(fx) {
+  function applyFx(fx, opt) {
     if (!fx) return;
     const S = GameState.get();
     const msgs = [];
-    if (fx.tr) {
+    const noReward = opt && opt.noReward; // 日常任务图鉴手动游玩：不发信任/算力/家园奖励
+    if (fx.tr && !noReward) {
       for (const cid in fx.tr) {
         const old = S.trust[cid] || 0;
         GameState.addTrust(cid, fx.tr[cid]);
@@ -154,11 +155,11 @@ window.DialogEngine = (function () {
         if (d !== 0) msgs.push(`${window.CHAR_LABEL_SHORT[cid] || cid}信任${d > 0 ? "+" : ""}${d}`);
       }
     }
-    if (fx.tr_all) {
-      for (const cid of window.CHAR_ORDER) GameState.addTrust(cid, fx.tr_all);
+    if (fx.tr_all && !noReward) {
+      GameState.addTrustBulk(window.CHAR_ORDER, fx.tr_all);
       msgs.push(`全员信任${fx.tr_all > 0 ? "+" : ""}${fx.tr_all}`);
     }
-    if (fx.rice) {
+    if (fx.rice && !noReward) {
       GameState.addRice(fx.rice);
       msgs.push(`白饭算力${fx.rice > 0 ? "+" : ""}${fx.rice}`);
     }
@@ -174,7 +175,7 @@ window.DialogEngine = (function () {
       GameState.setLock(S.lockLevel + fx.lock);
       if (S.lockLevel !== old) msgs.push(`封锁等级 ${old} → ${S.lockLevel}`);
     }
-    if (fx.home) {
+    if (fx.home && !noReward) {
       for (const hk in fx.home) {
         GameState.addHome(hk, fx.home[hk]);
         if (fx.home[hk] !== 0) msgs.push(`${hk}${fx.home[hk] > 0 ? "+" : ""}${fx.home[hk]}`);
@@ -257,16 +258,38 @@ window.DialogEngine = (function () {
       $("dialog-next-hint").classList.add("hidden");
       const list = $("choice-list");
       list.innerHTML = "";
-      const opts = (n.opts || []).filter(o => typeof o.cond !== "function" || o.cond(S, GameState));
-      if (opts.length === 0) { advance(); return; }
-      opts.forEach((o, oi) => {
+      // 主线章节：读取历史选择记录（回溯后已选过的选项置灰不可再选）
+      const hist = ctx.type === "adventure"
+        ? ((S.progress.choiceHistory || {})[ctx.scene.id] || null) : null;
+      const all = (n.opts || []).map((o, i) => ({ o, i }))
+        .filter(x => typeof x.o.cond !== "function" || x.o.cond(S, GameState));
+      const pickedCount = hist ? all.filter(x => hist[x.i]).length : 0;
+      // 若所有可选支都已体验过，则全部恢复可选（保证流程不会卡死）
+      const blockPicked = hist && pickedCount > 0 && pickedCount < all.length;
+      if (all.length === 0) { advance(); return; }
+      all.forEach(x => {
+        const o = x.o, oi = x.i;
+        const greyed = blockPicked && hist[oi];
         const btn = document.createElement("button");
-        btn.className = "choice-btn";
+        btn.className = "choice-btn" + (greyed ? " picked" : "");
         btn.innerHTML = o.label; // 奖励不显示在按钮上，选择后以toast反馈（惊喜感）
+        if (greyed) { btn.disabled = true; btn.title = "这条支线你已经走过啦"; }
         btn.addEventListener("click", () => {
           stopTimers();
           list.innerHTML = "";
-          applyFx(o.fx);
+          if (ctx.type === "adventure") GameState.recordChoice(ctx.scene.id, oi);
+          const isManual = ctx.type === "daily_manual";
+          if (ctx.type === "adventure") {
+            // 主线：一个选项的多项变化合并为一条日志（章节名｜选项名）
+            GameState.beginLogBatch();
+            applyFx(o.fx, { noReward: isManual });
+            GameState.endLogBatch(`📖 ${ctx.scene.name || "主线"}｜${o.label}`);
+          } else if (!isManual && o.fx) {
+            // 小剧场等event类：选项奖励同样合并为单条日志（关心对话无fx，不产生日志）
+            GameState.beginLogBatch();
+            applyFx(o.fx);
+            GameState.endLogBatch(`🎭 ${ctx.scene.name || "家园时光"}｜${o.label}`);
+          }
           if (o.reply && o.reply.length) {
             ctx.queue.splice(ctx.idx, 0, ...o.reply.map(x => Object.assign({}, x)));
           }
@@ -332,17 +355,22 @@ window.DialogEngine = (function () {
     stopTimers();
     const endNode = (c && c.endNode) || {};
     // 进度结算
-    // daily=今日来客（计入图鉴）；daily_manual=日常任务入口手动游玩（仅体验，不计入）
+    // daily=今日来客（计入图鉴）；daily_manual=日常任务入口手动游玩（仅体验，不计入不奖励）
     if (c.type === "daily") GameState.markDailyDone(c.scene.id);
     if (c.type === "adventure") {
       GameState.markChapterDone(c.scene.id);
       GameState.setAdvStage((c.scene.index || 0) + 1);
     }
-    // 场景自带结算钩子（今日生活任务的奖励在此发放）
-    if (typeof c.scene.onEnd === "function") {
+    // 场景自带结算钩子（今日生活/来客的奖励在此发放；手动日常体验不触发）
+    if (typeof c.scene.onEnd === "function" && c.type !== "daily_manual") {
       try { c.scene.onEnd(); } catch (e) { console.warn("[onEnd]", e.message, e.stack); }
     }
     GameState.save();
+    // 主线中间章节完成：弹窗选择返回家园或继续下一章
+    if (c.type === "adventure" && typeof window.showChapterDone === "function") {
+      const isFinal = c.scene.index === (window.ADV_CHAPTERS || []).length - 1;
+      if (!isFinal) { window.showChapterDone(c.scene); return; }
+    }
     // 结局判定
     let ending = endNode.ending || null;
     if (!ending && endNode.endingFlag) {
@@ -366,6 +394,15 @@ window.DialogEngine = (function () {
       nodes = scene.variants[key];
     }
     if (!nodes || !nodes.length) { window.showToast("该场景暂无剧情数据"); return; }
+    // say节点文案变体：s为数组时随机取一条（含义一致、措辞不同，回溯重玩有新鲜感）
+    // 注意：必须在variants解析之后执行（日常场景只有variants没有nodes）
+    nodes = nodes.map(n => {
+      if (n.t === "say" && Array.isArray(n.s) && n.s.length) {
+        const pickS = n.s.length === 1 ? n.s[0] : n.s[Math.floor(Math.random() * n.s.length)];
+        return Object.assign({}, n, { s: pickS });
+      }
+      return n;
+    });
 
     ctx = {
       scene, type,

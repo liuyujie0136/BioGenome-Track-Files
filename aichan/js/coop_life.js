@@ -856,6 +856,7 @@ window.CoopLife = (function () {
     const S = GameState.get();
     const first = !S.progress.flags.lifeDone[type.id];
     const msgs = [];
+    GameState.beginLogBatch();
     GameState.addRice(-cost);
     msgs.push(`🍚 白饭算力-${cost}`);
     ids.forEach(id => {
@@ -872,11 +873,11 @@ window.CoopLife = (function () {
       GameState.addClue(c.id);
       msgs.push(`🔍 顺带发现「${c.name}」`);
     }
-    if (first) {
-      const doneMap = GameState.get().progress.flags.lifeDone || {};
-      GameState.setFlag("lifeDone", Object.assign({}, doneMap, { [type.id]: true }));
-      GameState.log(`${type.name}（${ids.map(i => window.CHAR_LABEL_SHORT[i]).join("·")}）：算力-${cost}，${GameState.HOME_NAMES[type.home]}+5`);
-    }
+    const doneMap = GameState.get().progress.flags.lifeDone || {};
+    if (first) GameState.setFlag("lifeDone", Object.assign({}, doneMap, { [type.id]: true }));
+    GameState.endLogBatch(first
+      ? `${type.name}（${ids.map(i => window.CHAR_LABEL_SHORT[i]).join("·")}）`
+      : `${type.name}（${ids.map(i => window.CHAR_LABEL_SHORT[i]).join("·")}·再来一次）`);
     GameState.save();
     window.showToast(msgs.join("，"));
     if (window.renderHomeFlags) window.renderHomeFlags();
